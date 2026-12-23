@@ -103,6 +103,7 @@ kbd{background:#ffffff22;border-radius:4px;padding:0 5px;font:inherit}
       <button id="anc" aria-pressed="false">Zamocuj</button>
       <label class="chk"><input id="autoA" type="checkbox"> Mocuj po upuszczeniu</label>
       <button id="dn" aria-pressed="false">Noc</button>
+      <button id="snd" aria-pressed="true">🔊 Dźwięk: ON</button>
       <button id="rotL" aria-label="Obróć w lewo">⟲</button>
       <button id="rotR" aria-label="Obróć w prawo">⟳</button>
       <button id="del">Usuń</button>
@@ -532,11 +533,39 @@ function step(){
       const p=toWorld(b,58,-5),dx=Math.cos(b.angle),dy=Math.sin(b.angle);addDrop(p.x,p.y,dx*v,dy*v)}}
   const sy=surfY();
   drops=drops.filter(d=>{const{x,y}=d.position;
-    if(x>IN0&&x<IN1&&y>sy-2&&(d.position.y-d.positionPrev.y>-.15||y>G-6)){vol+=DROP;if(Math.random()<.25)ripples.push({x,y:sy,r:2,a:.7});if(spray.length<220&&Math.random()<.6)for(let q=0;q<2;q++)spray.push({x,y:sy-1,vx:(Math.random()-.5)*90,vy:-(50+Math.random()*110),l:.45+Math.random()*.25});Composite.remove(eng.world,d);return false}
-    if((x<=IN0||x>=IN1)&&y>RIM-4||x<-20||x>W+20||y>H+20){if(!(x>=40&&x<=60||x>=940&&x<=960)||y>G-2){lost+=DROP;Composite.remove(eng.world,d);return false}}
+    if(x>IN0&&x<IN1&&y>sy-2&&(d.position.y-d.positionPrev.y>-.15||y>G-6)){vol+=DROP;sndHit(x,0);if(Math.random()<.25)ripples.push({x,y:sy,r:2,a:.7});if(spray.length<220&&Math.random()<.6)for(let q=0;q<2;q++)spray.push({x,y:sy-1,vx:(Math.random()-.5)*90,vy:-(50+Math.random()*110),l:.45+Math.random()*.25});Composite.remove(eng.world,d);return false}
+    if((x<=IN0||x>=IN1)&&y>RIM-4||x<-20||x>W+20||y>H+20){if(!(x>=40&&x<=60||x>=940&&x<=960)||y>G-2){lost+=DROP;if(x>0&&x<W&&y<H)sndHit(x,1);Composite.remove(eng.world,d);return false}}
     return true});
   const maxV=(G-RIM-4)*LPPX;if(vol>maxV){lost+=vol-maxV;vol=maxV}
+  sndTick(dt);
 }
+
+/* ---------- sound: splashes (Web Audio, no files) ---------- */
+const SND={on:true,ctx:null,out:null,bedG:null,bedF:null,noise:null,hits:0,rate:0,next:0,upd:0};
+function audioInit(){const a0=SND.ctx;if(a0){if(a0.state==='suspended'&&!document.hidden)a0.resume();return}
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=SND.ctx=new AC(),n=a.sampleRate*2,buf=a.createBuffer(1,n,a.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;SND.noise=buf;
+  SND.out=a.createGain();SND.out.gain.value=SND.on?.9:0;SND.out.connect(a.destination);
+  const src=a.createBufferSource();src.buffer=buf;src.loop=true;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=350;
+  SND.bedF=a.createBiquadFilter();SND.bedF.type='lowpass';SND.bedF.frequency.value=2500;SND.bedG=a.createGain();SND.bedG.gain.value=0;
+  src.connect(hp);hp.connect(SND.bedF);SND.bedF.connect(SND.bedG);SND.bedG.connect(SND.out);src.start()}
+function pan(a,node,x){if(!a.createStereoPanner)return node;const p=a.createStereoPanner();p.pan.value=Math.max(-.8,Math.min(.8,(x/W-.5)*1.6));node.connect(p);return p}
+function plop(x,v){const a=SND.ctx,t=a.currentTime,o=a.createOscillator(),g1=a.createGain(),f=500+Math.random()*900,d=.05+Math.random()*.07;
+  o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1.6+Math.random()*.8),t+d);
+  g1.gain.setValueAtTime(0,t);g1.gain.linearRampToValueAtTime(.22*v,t+.004);g1.gain.exponentialRampToValueAtTime(.001,t+d+.03);
+  o.connect(g1);pan(a,g1,x).connect(SND.out);o.start(t);o.stop(t+d+.05);splat(x,v*.6,0)}
+function splat(x,v,dry){const a=SND.ctx,t=a.currentTime,s=a.createBufferSource(),bp=a.createBiquadFilter(),g1=a.createGain(),d=dry?.03+Math.random()*.03:.06+Math.random()*.08;
+  s.buffer=SND.noise;bp.type='bandpass';bp.frequency.value=dry?3500+Math.random()*2500:1200+Math.random()*1800;bp.Q.value=dry?1.2:.8;
+  g1.gain.setValueAtTime(.25*v,t);g1.gain.exponentialRampToValueAtTime(.001,t+d);
+  s.connect(bp);bp.connect(g1);pan(a,g1,x).connect(SND.out);s.start(t,Math.random()*1.5,d+.02)}
+function sndHit(x,dry){SND.hits++;const a=SND.ctx;if(!SND.on||!a||a.state!=='running'||a.currentTime<SND.next)return;
+  SND.next=a.currentTime+.035+Math.random()*.11;if(dry)splat(x,.5+Math.random()*.5,1);else plop(x,.4+Math.random()*.6)}
+function sndTick(dt){SND.upd+=dt;if(SND.upd<.1)return;const r=SND.hits/SND.upd;SND.hits=0;SND.upd=0;SND.rate+=(r-SND.rate)*.35;
+  const a=SND.ctx;if(!a||a.state!=='running')return;const k=Math.min(1,Math.sqrt(SND.rate)/14);
+  SND.bedG.gain.setTargetAtTime(.32*k,a.currentTime,.15);SND.bedF.frequency.setTargetAtTime(1200+2600*k,a.currentTime,.2)}
+Events.on(eng,'collisionStart',e=>{for(const p of e.pairs){const A=p.bodyA,B=p.bodyB;if(!!A.isW===!!B.isW)continue;const d=A.isW?A:B,vx=d.position.x-d.positionPrev.x,vy=d.position.y-d.positionPrev.y;if(vx*vx+vy*vy>2.2)sndHit(d.position.x,0)}});
+for(const ev of['pointerdown','pointerup','touchend','keydown'])addEventListener(ev,audioInit,true);
+document.addEventListener('visibilitychange',()=>{const a=SND.ctx;if(!a)return;if(document.hidden)a.suspend();else a.resume()});
 
 /* ---------- textures ---------- */
 let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -676,6 +705,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 $('rotL').onclick=()=>rot(sel,-.26);$('rotR').onclick=()=>rot(sel,.26);
 $('del').onclick=()=>{if(sel){removePiece(sel);save()}};
 $('pump').onclick=()=>{pumpOn=!pumpOn;syncUI();save()};
+$('snd').onclick=()=>{SND.on=!SND.on;const b=$('snd');b.textContent=SND.on?'🔊 Dźwięk: ON':'🔇 Dźwięk: OFF';b.setAttribute('aria-pressed',SND.on);audioInit();if(SND.out)SND.out.gain.setTargetAtTime(SND.on?.9:0,SND.ctx.currentTime,.05)};
 $('pres').oninput=e=>{P=+e.target.value;syncUI();save()};
 $('traj').onchange=e=>{showTraj=e.target.checked;save()};
 $('clr').onclick=()=>{clearAll();save()};
