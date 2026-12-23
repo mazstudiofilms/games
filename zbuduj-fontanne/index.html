@@ -151,7 +151,7 @@ kbd{background:#ffffff22;border-radius:4px;padding:0 5px;font:inherit}
       <div class="stats" id="stats"></div>
       <p class="f">Woda wylatuje z dyszy z prędkością <b>v = √(2Δp/ρ)</b> (prawo Bernoulliego). Strumień pionowy wznosi się na <b>h = v²/2g</b>, a pod kątem θ doleci na odległość <b>R = v²·sin2θ/g</b>. Złota linia to tor bez oporu powietrza.</p>
       <p class="f">Elementy mają prawdziwe gęstości: marmur 2700 kg/m³, trawertyn 2500, brąz 8800 (posągi są puste w środku), woda 1000. Wszystko w basenie dostaje siłę wyporu Archimedesa: kaczuszka pływa, moneta tonie. Pełna misa waży więcej, więc krzywa wieża może się przewrócić.</p>
-      <p class="f"><b>Wieża ciśnień</b> działa bez pompy: woda wypływa z prędkością <b>v = √(2gh)</b> (prawo Torricellego), a ciśnienie na dnie to <b>p = ρgh</b>. Im wyższy słup wody, tym dalej sięga strumień. Tak miasta od XIX wieku utrzymują ciśnienie w kranach. <b>Akwedukt</b> niesie wodę korytem na łukach, jak rzymskie Aqua Virgo. <b>Koło wodne</b> obraca się, bo krople przekazują łopatkom swój pęd. <b>Kliny łuku</b> trzymają się nawzajem tylko dzięki ściskaniu, jak w prawdziwym łuku. Belka z drewna dębowego pływa, a kamienny blok tonie.</p>
+      <p class="f"><b>Wieża ciśnień</b> działa bez pompy: woda wypływa z prędkością <b>v = √(2gh)</b> (prawo Torricellego), a ciśnienie na dnie to <b>p = ρgh</b>. Im wyższy słup wody, tym dalej sięga strumień. Tak miasta od XIX wieku utrzymują ciśnienie w kranach. <b>Akwedukt</b> niesie wodę korytem na łukach, jak rzymskie Aqua Virgo. <b>Koło wodne</b> obraca się, bo krople przekazują łopatkom swój pęd. <b>Kliny łuku</b> trzymają się nawzajem tylko dzięki ściskaniu, jak w prawdziwym łuku. Belka z drewna dębowego pływa, a kamienny blok tonie. <b>Kubeł przechylny</b> ma oś nisko i ciężarek na dole: pusty stoi prosto, ale gdy nalejesz wody, środek ciężkości wędruje nad oś i kubeł się przewraca, wylewa wodę i wraca. <b>Huśtawka z kubkami</b> przechyla się na stronę z większą ilością wody. <b>Kratownica</b> jest sztywna, bo zbudowana jest z trójkątów, a trójkąta nie da się zgnieść bez złamania pręta. Stalowy <b>dźwigar</b> ma kształt litery I: najwięcej stali jest na górze i na dole, tam gdzie belka najmocniej się ściska i rozciąga.</p>
     </div>
     <div class="card" id="about"></div>
   </section>
@@ -226,6 +226,10 @@ const T={
    face(c,0,-40,11,'#23362d')}},
  nozzle:{name:'Dysza',mat:'mosiądz',rho:3000,cat:C_NZ,box:[-10,-14,10,13],parts:[['r',0,0,16,26]],emit:[0,-15,0,-1],draw:c=>{
    c.fillStyle=lg(c,-8,0,8,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-8,-6,16,19);c.fillRect(-5,-13,10,8);c.fillStyle=BRASS[2];c.fillRect(-9,-7,18,3);c.fillStyle='#2b2b2b';c.fillRect(-2.5,-14,5,2.5)}},
+ swing:{name:'Dysza ruchoma',mat:'mosiądz',rho:3000,cat:C_NZ,live:1,swing:1,box:[-12,-27,12,13],parts:[['r',0,0,20,26]],emit:[0,-21,0,-1],draw:(c,b)=>{const a=b?b.sw||0:-.4;
+   c.fillStyle=lg(c,-10,0,10,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-10,-4,20,17);c.fillStyle=BRASS[2];c.fillRect(-11,-5,22,3);c.fillRect(-10,6,20,2);
+   c.save();c.translate(0,-6);c.rotate(a);c.fillStyle=lg(c,-4,0,4,0,[BRASS[2],BRASS[0],BRASS[2]]);c.fillRect(-4,-14,8,14);c.fillStyle=BRASS[2];c.fillRect(-5,-15,10,3);c.fillStyle='#2b2b2b';c.fillRect(-2.5,-16,5,2.5);c.restore();
+   c.fillStyle=lg(c,-5,-11,5,-1,[BRASS[0],BRASS[2]]);circ(c,0,-6,5);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1;c.stroke()}},
  grate:{name:'Dysza posadzkowa',mat:'granit i brąz',rho:2700,cat:C_NZ,box:[-18,-6,18,4],parts:[['r',0,-1,34,8]],emit:[0,-6,0,-1],draw:c=>{
    c.fillStyle=lg(c,0,-5,0,4,['#9a958d','#7c776f']);c.fillRect(-18,-4,36,8);c.strokeStyle='rgba(40,35,30,.35)';c.lineWidth=.8;c.strokeRect(-18,-4,36,8);
    c.fillStyle=lg(c,-11,0,11,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.beginPath();c.ellipse(0,-4,11,3,0,0,7);c.fill();c.fillStyle='#2b2b2b';for(let k=-2;k<=2;k++){c.fillRect(k*4-1,-5.2,2,2.4)}c.fillStyle=BRASS[0];c.fillRect(-1.5,-6,3,2)}},
@@ -333,6 +337,45 @@ const T={
    c.beginPath();c.moveTo(-16,-20);c.lineTo(16,-20);c.lineTo(11,20);c.lineTo(-11,20);c.closePath();c.fillStyle=lg(c,0,-20,0,20,['#eadbb8','#cdb68a']);c.fill();c.strokeStyle='#9c8862';c.lineWidth=1.5;c.stroke();c.fillStyle='rgba(255,255,255,.4)';c.fillRect(-15,-20,30,2)}},
  block:{name:'Blok',mat:'kamień',rho:2400,box:[-21,-21,21,21],parts:[['r',0,0,40,40]],draw:c=>{
    c.fillStyle=lg(c,-20,-20,20,20,['#eadbb8','#d0b98d','#b49d72']);c.fillRect(-20,-20,40,40);c.strokeStyle='#9c8862';c.lineWidth=1.5;c.strokeRect(-20,-20,40,40);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(-20,-20,40,2)}},
+ chute:{name:'Rynna',mat:'blacha ocynkowana',rho:2000,box:[-82,-10,82,10],parts:[['r',0,6,164,5],['r',-80,-1,4,18]],draw:c=>{
+   c.fillStyle=lg(c,0,-4,0,4,['#dfe5ea','#a9b3bb']);c.fillRect(-82,-4,164,8);c.fillStyle=lg(c,0,3,0,9,['#8e98a1','#5d666e']);c.fillRect(-82,3,164,6);
+   c.fillStyle='rgba(255,255,255,.6)';c.fillRect(-82,3,164,1.2);c.fillStyle=lg(c,-82,0,-78,0,['#9aa4ac','#6c757d']);c.fillRect(-82,-10,4,19);
+   c.fillStyle='#4a4e55';for(const x of[-50,0,50]){c.fillRect(x-1.5,-4,3,13)}}},
+ funnel:{name:'Lejek',mat:'miedź',rho:3000,box:[-54,-36,54,32],parts:[['r',-30.5,-10,56,6,.798],['r',30.5,-10,56,6,-.798],['r',-13,21,4,20],['r',13,21,4,20]],draw:c=>{
+   c.fillStyle='rgba(70,35,15,.28)';c.beginPath();c.moveTo(-50,-30);c.lineTo(50,-30);c.lineTo(11,10);c.lineTo(-11,10);c.closePath();c.fill();c.fillRect(-11,10,22,21);
+   c.strokeStyle=lg(c,-50,0,50,0,['#9a5028','#e8a070','#b86a3a','#f0b88a','#9a5028']);c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-50,-30);c.lineTo(-12,10);c.lineTo(-12,30);c.moveTo(50,-30);c.lineTo(12,10);c.lineTo(12,30);c.stroke();
+   c.strokeStyle='#f6c9a0';c.lineWidth=3;c.beginPath();c.ellipse(0,-31,51,4,0,0,7);c.stroke()}},
+ bucket:{name:'Kubeł przechylny',mat:'drewno i stal',rho:600,pin:1,pivot:[0,12],box:[-30,-24,30,47],parts:[['r',0,22,56,6],['r',-25,0,6,44],['r',25,0,6,44],['r',0,32,6,14],['r',0,42,20,8]],draw:c=>{
+   c.fillStyle='rgba(60,35,15,.25)';c.fillRect(-22,-22,44,41);
+   c.fillStyle=lg(c,-28,0,28,0,['#8f6133','#c99a62','#8f6133']);c.fillRect(-28,-22,6,47);c.fillRect(22,-22,6,47);c.fillRect(-28,19,56,6);
+   c.fillStyle='#4a4e55';for(const y of[-16,4])c.fillRect(-29,y,58,3);c.fillRect(-3,25,6,14);c.fillStyle=lg(c,0,38,0,46,['#6b7079','#3d4249']);c.fillRect(-10,38,20,8);
+   c.fillStyle='#c9ccd1';circ(c,0,12,4);c.fill();c.strokeStyle='#3d4249';c.lineWidth=1.5;c.stroke()}},
+ seesaw:{name:'Huśtawka z kubkami',mat:'drewno',rho:600,pin:1,pivot:[0,-16],box:[-92,-22,92,5],parts:[['r',0,0,184,6],['r',-89,-11,4,18],['r',-63,-11,4,18],['r',63,-11,4,18],['r',89,-11,4,18]],draw:c=>{
+   c.fillStyle='rgba(60,35,15,.2)';c.fillRect(-87,-20,22,17);c.fillRect(65,-20,22,17);
+   c.fillStyle=lg(c,0,-3,0,3,['#c99a62','#8f6133']);c.fillRect(-92,-3,184,6);c.fillStyle='#a2733f';for(const x of[-89,-63,63,89])c.fillRect(x-2,-20,4,18);
+   c.fillStyle='#4a4e55';c.beginPath();c.moveTo(-12,-3);c.lineTo(0,-16);c.lineTo(12,-3);c.closePath();c.fill();c.fillStyle='#c9ccd1';circ(c,0,-16,3.5);c.fill();c.strokeStyle='#3d4249';c.lineWidth=1.5;c.stroke()}},
+ girder:{name:'Dźwigar stalowy',mat:'stal',rho:7850,box:[-110,-9,110,9],parts:[['r',0,0,220,16]],draw:c=>{
+   c.fillStyle=lg(c,0,-5,0,5,['#7d8a96','#a7b2bc','#6c7883']);c.fillRect(-110,-5,220,10);c.fillStyle=lg(c,0,-8,0,8,['#c4ccd3','#5b6670']);c.fillRect(-110,-8,220,3.5);c.fillRect(-110,4.5,220,3.5);
+   c.fillStyle='#3d4249';for(let x=-100;x<=100;x+=20){circ(c,x,-6.3,1.2);c.fill();circ(c,x,6.3,1.2);c.fill()}c.fillStyle='rgba(255,255,255,.45)';c.fillRect(-110,-8,220,1)}},
+ truss:{name:'Kratownica',mat:'stal',rho:7850,box:[-82,-22,82,22],parts:[['r',0,19,164,5],['r',-40,0,90,5,-.4636],['r',40,0,90,5,.4636],['r',0,-1,5,40]],draw:c=>{
+   c.strokeStyle='#6c7883';c.lineWidth=2.5;c.beginPath();c.moveTo(-40,19);c.lineTo(-20,-9);c.moveTo(40,19);c.lineTo(20,-9);c.moveTo(-40,19);c.lineTo(-40,0);c.moveTo(40,19);c.lineTo(40,0);c.stroke();
+   c.strokeStyle=lg(c,0,-20,0,20,['#b7c0c8','#6c7883']);c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(-80,19);c.lineTo(80,19);c.lineTo(0,-20);c.closePath();c.moveTo(0,-20);c.lineTo(0,19);c.stroke();
+   c.fillStyle='#3d4249';for(const[x,y]of[[-80,19],[80,19],[0,-20],[0,19],[-40,19],[40,19]]){circ(c,x,y,2.2);c.fill()}}},
+ frog:{name:'Żabka',mat:'brąz',rho:3000,cat:C_NZ,box:[-20,-19,20,11],parts:[['r',0,0,34,16,0,7]],emit:[17,-7,.8,-.6],draw:c=>{
+   c.fillStyle=lg(c,0,-16,0,10,BRON);ell(c,-12,4,8,5);c.fill();ell(c,8,6,6,3);c.fill();ell(c,-2,-2,15,9,-.25);c.fill();ell(c,10,-8,9,7,-.3);c.fill();
+   c.fillStyle=BRON[0];circ(c,6,-14,3.6);c.fill();circ(c,13,-14,3.6);c.fill();c.fillStyle='#1d2a24';circ(c,6.5,-14.5,1.5);c.fill();circ(c,13.5,-14.5,1.5);c.fill();
+   c.strokeStyle='#2c4238';c.lineWidth=1.2;c.beginPath();c.moveTo(11,-5);c.quadraticCurveTo(15,-3,18,-7);c.stroke();
+   c.fillStyle='rgba(40,70,55,.5)';circ(c,-6,-5,2);c.fill();circ(c,-1,-1,1.6);c.fill();circ(c,-10,0,1.4);c.fill();c.fillStyle=BRON[1];ell(c,5,6,3,5);c.fill()}},
+ frogL:{name:'Żabka',mat:'brąz',rho:3000,cat:C_NZ,box:[-20,-19,20,11],parts:[['r',0,0,34,16,0,7]],emit:[-17,-7,-.8,-.6],draw:(c,b)=>{c.scale(-1,1);T.frog.draw(c,b)}},
+ flisak:{name:'Flisak',mat:'brąz',rho:3000,box:[-26,-66,26,60],parts:[['r',0,8,32,104],['c',0,-44,11]],draw:c=>{
+   const B=lg(c,-18,0,18,0,[BRON[2],BRON[1],BRON[0],BRON[1],BRON[2]]);c.fillStyle=B;c.fillRect(-11,28,9,28);c.fillRect(2,28,9,28);c.fillStyle=BRON[2];c.fillRect(-13,54,12,6);c.fillRect(1,54,12,6);
+   c.fillStyle=B;c.beginPath();c.moveTo(-14,-30);c.lineTo(14,-30);c.lineTo(18,34);c.lineTo(-18,34);c.closePath();c.fill();
+   c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.beginPath();c.moveTo(0,-30);c.lineTo(0,34);c.stroke();c.fillStyle=BRON[2];c.fillRect(-16,2,32,4);
+   c.strokeStyle=BRON[1];c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-11,-26);c.lineTo(-19,-12);c.lineTo(-10,-22);c.moveTo(11,-26);c.lineTo(19,-14);c.lineTo(8,-16);c.stroke();
+   c.save();c.translate(-9,-26);c.rotate(-.6);c.fillStyle=BRON[2];ell(c,0,0,5,8.5);c.fill();c.fillRect(-1.3,-19,2.6,12);c.fillStyle=BRON[0];c.fillRect(-.5,-8,1,14);c.restore();
+   c.strokeStyle=BRON[2];c.lineWidth=1.5;c.lineCap='butt';c.beginPath();c.moveTo(10,-17);c.lineTo(-22,-30);c.stroke();
+   c.fillStyle=lg(c,-10,-55,10,-33,BRON);circ(c,0,-44,10);c.fill();face(c,0,-43,9,'#23362d');
+   c.fillStyle=BRON[2];ell(c,0,-53,17,3.5);c.fill();c.fillStyle=BRON[1];c.beginPath();c.moveTo(-10,-53);c.quadraticCurveTo(0,-68,10,-53);c.closePath();c.fill()}},
  wheel:{name:'Koło wodne',mat:'drewno',rho:600,pin:1,box:[-47,-47,47,47],parts:[['c',0,0,10],...Array.from({length:8},(_,k)=>{const a=k*Math.PI/4;return['r',Math.cos(a)*32,Math.sin(a)*32,28,6,a]})],draw:c=>{
    c.strokeStyle='#7d5428';c.lineWidth=4;circ(c,0,0,30);c.stroke();c.lineWidth=3;for(let k=0;k<8;k++){const a=k*Math.PI/4;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*30,Math.sin(a)*30);c.stroke()}
    for(let k=0;k<8;k++){c.save();c.rotate(k*Math.PI/4);c.fillStyle=lg(c,18,0,46,0,['#b8854c','#8f6133']);c.fillRect(18,-3,28,6);c.restore()}
@@ -361,9 +404,9 @@ function seahorse(c,wild){
   c.strokeStyle='#3a2f25';c.lineWidth=1.4;c.beginPath();if(wild){ell(c,55,-14,3,2);c.stroke()}else{c.arc(52,-15,3,.2,2)}c.stroke()}
 
 /* ---------- kits ---------- */
-const ENG=['aqueduct','tower','wheel','beam','vous','block'],LIGHTS=['spot','globe'];
+const ENG=['aqueduct','tower','wheel','beam','vous','block','chute','funnel','bucket','seesaw','girder','truss'],LIGHTS=['spot','globe'];
 const KITS={
- bethesda:{title:'Fontanna Bethesda',place:'Central Park, Nowy Jork',pieces:['pedestal','bowlL','column','bowlS','cherub','angel','nozzle','grate','duck','lily','turtle','lamp','balustrade','bench'],
+ bethesda:{title:'Fontanna Bethesda',place:'Central Park, Nowy Jork',pieces:['pedestal','bowlL','column','bowlS','cherub','angel','nozzle','swing','grate','duck','lily','turtle','lamp','balustrade','bench'],
   back:['#a9b0b0','#7c878b'],wall:['#c8c2b6','#9e978a'],water:['rgba(120,200,225,.5)','rgba(30,105,130,.85)'],
   ex:[['pedestal',500,540],['bowlL',500,455],['column',500,413],['bowlS',500,353],['cherub',415,427],['cherub',585,427],['cherub',458,427],['cherub',542,427],['angel',500,285],['nozzle',458,333,-.05,{ch:'A'}],['nozzle',542,333,.05,{ch:'B'}],['spot',430,590,0,{ch:'A',col:'#8fd8ff',anch:1}],['spot',570,590,0,{ch:'B',col:'#ffb070',anch:1}],['duck',230,560],['duck',780,560],['lily',340,552],['lily',660,552],['lamp',20,505],['lamp',980,505]],
   about:`<h2>Fontanna Bethesda</h2><p class="f"><b>Central Park, Nowy Jork.</b> Woda spływa z górnej czaszy do dolnej, a stamtąd do wielkiego basenu przy jeziorze.</p><ul class="f">
@@ -372,7 +415,7 @@ const KITS={
   <li>Fontanna upamiętnia akwedukt Croton z 1842 roku, który dał miastu czystą wodę. Stąd anioł, który według Ewangelii poruszał leczniczą wodę sadzawki Betesda.</li>
   <li><b>Inżynieria:</b> akwedukt Croton prowadził wodę do Nowego Jorku przez około 66 km samym spadkiem terenu, bez pomp.</li></ul>
   <p class="f"><a href="https://en.wikipedia.org/wiki/Bethesda_Terrace_and_Fountain" target="_blank" rel="noopener">Czytaj więcej w Wikipedii (po angielsku) →</a></p>`},
- trevi:{title:'Fontanna di Trevi',place:'Rzym, Włochy',pieces:['rockF','rockB','rockT','shell','shellS','oceanus','abund','hipC','hipW','triton','colK','urn','slab','dolphin','nozzle','grate','pigeon','coin'],
+ trevi:{title:'Fontanna di Trevi',place:'Rzym, Włochy',pieces:['rockF','rockB','rockT','shell','shellS','oceanus','abund','hipC','hipW','triton','colK','urn','slab','dolphin','nozzle','swing','grate','pigeon','coin'],
   back:['#d9cfb6','#b8a983'],wall:['#efe5cc','#c9b78f'],water:['rgba(90,215,225,.5)','rgba(20,125,150,.85)'],
   ex:[['rockF',500,586],['shell',500,531],['oceanus',500,456],['rockB',200,570],['rockB',800,570],['triton',196,486],['triton',796,486],['hipC',330,572],['hipW',670,572],['rockT',105,545],['rockT',895,545],['nozzle',262,587,.2,{ch:'A'}],['nozzle',738,587,-.2,{ch:'B'}],['spot',232,534,.72,{ch:'A',col:'#9fe6ff',anch:1}],['spot',768,534,-.72,{ch:'B',col:'#ffd29a',anch:1}],['pigeon',50,530],['urn',950,508]],
   about:`<h2>Fontanna di Trevi</h2><p class="f"><b>Rzym, Włochy.</b> Największa barokowa fontanna świata, ukończona w 1762 roku według projektu Nicoli Salviego.</p><ul class="f">
@@ -384,7 +427,7 @@ const KITS={
 };
 
 const ALLP=[...new Set([...KITS.bethesda.pieces,...KITS.trevi.pieces])];
-KITS.plac={title:'Własna fontanna',place:'Twój plac',pieces:ALLP,back:['#b4b8b6','#7f8a8c'],wall:['#dcd6ca','#a9a194'],water:['rgba(110,195,225,.5)','rgba(25,105,135,.85)'],ex:[],
+KITS.plac={title:'Własna fontanna',place:'Twój plac',pieces:[...ALLP,'flisak','frog'],back:['#b4b8b6','#7f8a8c'],wall:['#dcd6ca','#a9a194'],water:['rgba(110,195,225,.5)','rgba(25,105,135,.85)'],ex:[],
   about:`<h2>Własna fontanna</h2><p class="f"><b>Twój plac, Twoje zasady.</b> Tu masz wszystkie elementy naraz: misy i anioła z Bethesdy, skały, Okeanosa i trytony z Trevi, dysze posadzkowe, inżynierię i światła.</p><ul class="f">
   <li>Zacznij od pustego placu albo wybierz gotową fontannę z menu i ją przerób.</li>
   <li>Najpierw ustaw ciężkie elementy na dole i je zamocuj, potem buduj w górę.</li>
@@ -400,7 +443,26 @@ const EX_TOWER=[['tower',190,500,0,{anch:1}],['nozzle',190,370,Math.PI,{anch:1,c
 const EX_PAVE=[...Array.from({length:9},(_,i)=>['grate',160+i*85,597,0,{ch:i%2?'B':'A',anch:1}]),...Array.from({length:8},(_,i)=>['spot',202+i*85,590,0,{ch:i%2?'A':'B',anch:1,col:i%2?'#ffd29a':'#9fe6ff',beam:16}]),['pigeon',50,529,0,{anch:1}],['pigeon',950,529,0,{anch:1}],['lamp',20,505],['lamp',980,505]];
 const EX_GRANARY=[...Array.from({length:15},(_,i)=>['grate',115+i*55,597,0,{ch:i%2?'B':'A',anch:1}]),...Array.from({length:7},(_,i)=>['spot',197+i*110,590,0,{ch:i%2?'A':'B',anch:1,col:i%2?'#ff8fd8':'#8fd8ff',beam:14}]),['lamp',20,505],['lamp',980,505]];
 const EX_MIROIR=[...Array.from({length:17},(_,i)=>['grate',100+i*50,597,0,{ch:i%2?'B':'A',anch:1}]),['spot',300,590,0,{anch:1,col:'#ffe2b0',beam:30}],['spot',700,590,0,{anch:1,col:'#ffe2b0',beam:30}],['pigeon',50,529,0,{anch:1}],['lamp',980,505]];
-const SHARED=[['Fontanna chodnikowa',EX_PAVE,{seq:'chase',play:1,vol:3800}],['Granary Square, Londyn (prawdziwa)',EX_GRANARY,{seq:[[.14,.04,2,'#8fd8ff','#ff8fd8'],[.04,.14,2,'#ff8fd8','#8fd8ff'],[.1,.1,2,'#ffffff','#ffffff'],[.03,.03,1,'#8fd8ff','#ff8fd8']],traj:0,play:1,vol:3800,night:1,info:'Granary Square, Londyn: 1080 dysz w posadzce'}],['Miroir d’eau, Bordeaux (prawdziwa)',EX_MIROIR,{seq:[[.035,.035,4,'#fff2d6','#fff2d6'],[.018,.018,3,'#ffe2b0','#ffe2b0'],[0,0,6,'#ffe2b0','#ffe2b0']],traj:0,play:1,vol:3000,info:'Miroir d’eau: 2 cm wody na granicie'}],['Łuk z klińców',EX_ARCH],['Wieża ciśnień i koło wodne',EX_TOWER],['Nocny pokaz: rząd strumieni',EX_SHOW,{seq:'canon',play:1,night:1}]];
+const EX_DANCE=Array.from({length:7},(_,i)=>{const x=200+i*100,ch=i%2?'B':'A';return[['swing',x,587,0,{ch,anch:1,spd:i===3?2:1}],['spot',x+45,590,0,{ch,anch:1,col:ch==='A'?'#ff7ad9':'#7fd4ff',beam:16}]]}).flat();
+const EX_JET=[['nozzle',500,587,0,{anch:1,ch:'A'}],['spot',455,590,0,{anch:1,col:'#ffffff',beam:10}],['spot',545,590,0,{anch:1,col:'#ffffff',beam:10}],['duck',230,560],['duck',780,560],['lamp',20,505],['lamp',980,505]];
+const EX_NEPTUNE=[['pedestal',500,540,0,{anch:1}],['oceanus',500,412,0,{anch:1}],['dolphinL',452,505,0,{ch:'A',anch:1}],['dolphin',548,505,0,{ch:'B',anch:1}],['nozzle',380,587,-.18,{ch:'A',anch:1}],['nozzle',620,587,.18,{ch:'B',anch:1}],['spot',330,590,.25,{anch:1,col:'#ffe2b0'}],['spot',670,590,-.25,{anch:1,col:'#ffe2b0'}],['pigeon',500,340],['lamp',20,505],['lamp',980,505]];
+const EX_WARSAW=[...Array.from({length:13},(_,i)=>['grate',122+i*63,597,0,{ch:i%2?'B':'A',anch:1}]),...[250,420,580,750].map((x,i)=>['swing',x,587,0,{ch:i%2?'B':'A',anch:1}]),...Array.from({length:6},(_,i)=>['spot',170+i*132,590,0,{ch:i%2?'B':'A',anch:1,col:['#ff40ff','#40ffff','#ffd700','#40ff80','#ff2a2a','#ffffff'][i],beam:20}]),['lamp',20,505],['lamp',980,505]];
+const EX_XMAS=[['pedestal',500,540,0,{anch:1}],['bowlL',500,455,0,{anch:1}],['column',500,413,0,{anch:1}],['bowlS',500,353,0,{anch:1}],['column',500,311,0,{anch:1}],['bowlS',500,251,0,{anch:1}],['nozzle',500,231,0,{ch:'A',anch:1}],['globe',380,402,0,{anch:1,col:'#ff2a2a'}],['globe',620,402,0,{anch:1,col:'#1fae4b'}],['globe',425,300,0,{anch:1,col:'#1fae4b'}],['globe',575,300,0,{anch:1,col:'#ff2a2a'}],['spot',400,590,0,{ch:'A',anch:1,col:'#ff2a2a'}],['spot',600,590,0,{ch:'B',anch:1,col:'#1fae4b'}],['duck',220,560],['duck',780,560],['lamp',20,505],['lamp',980,505]];
+const SHARED_NEW=[['Tańczące dysze',EX_DANCE,{seq:[[.15,.15,3,'#ff3b3b','#3aa0ff'],[.22,.12,3,'#ffe14a','#ff40ff'],[.12,.22,3,'#4ade6b','#ffb020'],[.2,.2,3,'#ffffff','#ffffff']],play:1,night:1,traj:0}],
+ ['Jet d’Eau, Genewa (prawdziwa)',EX_JET,{P:.8,night:0,info:'Jet d’Eau, Genewa: strumień na 140 m, 500 litrów wody na sekundę'}],
+ ['Świąteczna fontanna',EX_XMAS,{seq:'christmas',play:1,night:1,traj:0}],
+ ['Maszyna wodna',[['nozzle',100,587,.2,{anch:1,ch:'A'}],['funnel',270,330,0,{anch:1}],['bucket',256,405],['chute',390,480,.22,{anch:1}],['wheel',540,520],['spot',160,590,.3,{anch:1,col:'#9fe6ff'}],['duck',760,560],['lamp',980,505]],{P:.5,night:0,info:'Maszyna wodna: lejek, kubeł, rynna i koło wodne'}],
+ ['Kaskada schodkowa',[['nozzle',100,587,.2,{anch:1,ch:'A'}],['slab',300,345,.1,{anch:1}],['slab',470,415,.1,{anch:1}],['slab',640,485,.1,{anch:1}],['colK',300,465,0,{anch:1}],['urn',870,508,0,{anch:1}],['spot',560,590,-.3,{anch:1,col:'#ffe2b0',beam:40}],['lily',760,552]],{P:.5,night:0}],
+ ['Wodny plac zabaw',[['nozzle',100,587,.2,{anch:1,ch:'A'}],['bucket',262,335],['seesaw',420,440],...[620,700,780,860].map(x=>['grate',x,597,0,{anch:1,ch:'B'}]),['duck',660,560],['duck',820,560],['turtle',740,560]],{seq:[[.5,.12,3,'#ffffff','#ffd84a'],[.5,.2,3,'#ffffff','#7fd4ff'],[.5,.05,2,'#ffffff','#ff7ad9']],play:1,traj:0,night:0}]];
+const POLISH=[
+ ['🇵🇱 Fontanna Neptuna, Gdańsk',EX_NEPTUNE,{P:.3,night:0,info:'Fontanna Neptuna, Gdańsk: Neptun stoi na Długim Targu od 1633 roku'}],
+ ['🇵🇱 Park Fontann, Warszawa',EX_WARSAW,{seq:'warsaw',play:1,night:1,traj:0,vol:3800,info:'Multimedialny Park Fontann, Warszawa: woda, światło i muzyka nad Wisłą'}],
+ ['🇵🇱 Ogród Saski, Warszawa',[['pedestal',500,540,0,{anch:1}],['bowlL',500,455,0,{anch:1}],['nozzle',500,435,0,{anch:1,ch:'A'}],['nozzle',300,587,-.08,{anch:1,ch:'B'}],['nozzle',700,587,.08,{anch:1,ch:'B'}],['lamp',20,505],['lamp',980,505],['pigeon',120,529,0,{anch:1}],['pigeon',880,529,0,{anch:1}],['duck',220,560]],{P:.4,night:0,info:'Fontanna w Ogrodzie Saskim, Warszawa: z 1855 roku, projekt Henryka Marconiego'}],
+ ['🇵🇱 Fontanna Prozerpiny, Poznań',[['rockF',500,588,0,{anch:1}],['rockB',500,548,0,{anch:1}],['abund',500,458,0,{anch:1}],['nozzle',415,566,-.45,{anch:1,ch:'A'}],['nozzle',585,566,.45,{anch:1,ch:'B'}],['urn',250,560,0,{anch:1}],['urn',750,560,0,{anch:1}],['spot',330,590,.25,{anch:1,col:'#ffe2b0'}],['spot',670,590,-.25,{anch:1,col:'#ffe2b0'}],['pigeon',500,385],['lamp',20,505],['lamp',980,505]],{P:.25,night:0,info:'Fontanna Prozerpiny, Poznań: stoi na Starym Rynku od 1766 roku'}],
+ ['🇵🇱 Fontanna z Flisakiem, Toruń',[['pedestal',500,540,0,{anch:1}],['flisak',500,420,0,{anch:1}],['frogL',452,470,0,{anch:1,ch:'A'}],['frog',548,470,0,{anch:1,ch:'A'}],['frog',390,572,0,{anch:1,ch:'B'}],['frogL',610,572,0,{anch:1,ch:'B'}],['frog',300,572,0,{anch:1,ch:'B'}],['frogL',700,572,0,{anch:1,ch:'B'}],['lamp',20,505],['lamp',980,505]],{P:.15,night:0,info:'Fontanna z Flisakiem, Toruń: od 1914 roku. Flisak skrzypcami wyprowadził żaby z miasta!'}],
+ ['🇵🇱 Fontanna Potop, Bydgoszcz',[['rockF',500,588,0,{anch:1}],['rockT',440,545,0,{anch:1}],['rockB',585,560,0,{anch:1}],['triton',440,437,0,{anch:1}],['abund',590,466,0,{anch:1}],['cherub',515,503,0,{anch:1}],['nozzle',250,587,.3,{anch:1,ch:'A'}],['nozzle',750,587,-.3,{anch:1,ch:'B'}],['nozzle',340,587,.12,{anch:1,ch:'B'}],['nozzle',660,587,-.12,{anch:1,ch:'A'}],['spot',300,590,.2,{anch:1,col:'#9fe6ff'}],['spot',700,590,-.2,{anch:1,col:'#9fe6ff'}]],{seq:'ocean',play:1,night:0,info:'Fontanna Potop, Bydgoszcz: rzeźby z 1904 roku, odtworzone w 2014 roku'}],
+ ['🇵🇱 Fontanna multimedialna, Wrocław',[...Array.from({length:15},(_,i)=>['grate',115+i*55,597,0,{ch:i%2?'B':'A',anch:1}]),...[380,440,500,560,620].map((x,i)=>['nozzle',x,587,(i-2)*-.12,{ch:i===2?'A':'B',anch:1}]),...Array.from({length:6},(_,i)=>['spot',170+i*132,590,0,{ch:i%2?'B':'A',anch:1,col:['#3a5cff','#ffffff','#ff40ff','#ffd27a','#40ffff','#ffffff'][i],beam:18}]),['lamp',20,505],['lamp',980,505]],{seq:'show',play:1,night:1,traj:0,vol:3800,info:'Fontanna multimedialna przy Hali Stulecia, Wrocław: otwarta w 2009 roku'}]];
+const SHARED=[['Fontanna chodnikowa',EX_PAVE,{seq:'chase',play:1,vol:3800}],['Granary Square, Londyn (prawdziwa)',EX_GRANARY,{seq:[[.14,.04,2,'#8fd8ff','#ff8fd8'],[.04,.14,2,'#ff8fd8','#8fd8ff'],[.1,.1,2,'#ffffff','#ffffff'],[.03,.03,1,'#8fd8ff','#ff8fd8']],traj:0,play:1,vol:3800,night:1,info:'Granary Square, Londyn: 1080 dysz w posadzce'}],['Miroir d’eau, Bordeaux (prawdziwa)',EX_MIROIR,{seq:[[.035,.035,4,'#fff2d6','#fff2d6'],[.018,.018,3,'#ffe2b0','#ffe2b0'],[0,0,6,'#ffe2b0','#ffe2b0']],traj:0,play:1,vol:3000,info:'Miroir d’eau: 2 cm wody na granicie'}],['Łuk z klińców',EX_ARCH],['Wieża ciśnień i koło wodne',EX_TOWER],['Nocny pokaz: rząd strumieni',EX_SHOW,{seq:'canon',play:1,night:1}],...SHARED_NEW,...POLISH];
 KITS.bethesda.exs=[['Bethesda (oryginał)',KITS.bethesda.ex],
  ['Trzy czasze',[['pedestal',500,540,0,{anch:1}],['bowlL',500,455,0,{anch:1}],['column',500,413,0,{anch:1}],['bowlS',500,353,0,{anch:1}],['column',500,311,0,{anch:1}],['bowlS',500,251,0,{anch:1}],['nozzle',500,231,0,{ch:'A',anch:1}],['cherub',430,427],['cherub',570,427],['spot',420,590,0,{ch:'A',anch:1,col:'#ffe2b0'}],['spot',580,590,0,{ch:'B',anch:1,col:'#ffe2b0'}],['duck',220,560],['lily',760,552],['lamp',20,505],['lamp',980,505]]],
  ['Staw z kaczkami',[['column',500,565,0,{anch:1}],['bowlL',500,505,0,{anch:1}],['nozzle',440,485,-.3,{ch:'A',anch:1}],['nozzle',500,485,0,{ch:'B',anch:1}],['nozzle',560,485,.3,{ch:'A',anch:1}],['duck',180,560],['duck',300,560],['duck',700,560],['duck',820,560],['lily',240,552],['lily',360,552],['lily',640,552],['lily',760,552],['turtle',130,560],['spot',380,590,0,{anch:1,col:'#c9f0ff'}],['spot',620,590,0,{anch:1,col:'#c9f0ff'}],['lamp',20,505],['lamp',980,505]]],
@@ -474,6 +536,24 @@ const PRESETS={minute:['Minuta cicho, 20 s mocno',[[.12,.12,60,'#7fd4ff','#7fd4f
  storm:['Burza',[[.7,.2,1,'#ffffff','#4a5a80'],[.1,.75,1,'#4a5a80','#ffffff'],[.8,.8,2,'#e8f0ff','#e8f0ff'],[.05,.05,2,'#1a2240','#1a2240'],[.6,.3,1,'#ffffff','#4a5a80'],[.3,.6,1,'#4a5a80','#ffffff'],[0,0,3,'#000000','#000000']]],
  canon:['Kanon: B goni A',[[.2,0,3,'#7fd4ff','#000000'],[.4,.2,3,'#5fb0ff','#7fd4ff'],[.6,.4,3,'#ff7ad9','#5fb0ff'],[.4,.6,3,'#5fb0ff','#ff7ad9'],[.2,.4,3,'#7fd4ff','#5fb0ff'],[0,.2,3,'#000000','#7fd4ff']]],
  waltz:['Wodny walc',[[.6,.6,1,'#ffd27a','#ffd27a'],[.25,.25,1,'#fff2d6','#fff2d6'],[.25,.25,1,'#fff2d6','#fff2d6']]],
+ rainbow:['Tęcza',[[.35,.35,2,'#ff3b3b','#ff9a2a'],[.4,.4,2,'#ff9a2a','#ffe14a'],[.45,.45,2,'#ffe14a','#4ade6b'],[.5,.5,2,'#4ade6b','#3aa0ff'],[.45,.45,2,'#3aa0ff','#8a5cff'],[.4,.4,2,'#8a5cff','#ff3b3b']]],
+ fireworks:['Fajerwerki',[[.05,.05,2,'#000000','#000000'],[.8,.05,1,'#ff4040','#000000'],[.05,.8,1,'#000000','#40ff80'],[.05,.05,1,'#000000','#000000'],[.8,.8,1,'#ffd700','#ffd700'],[.03,.03,2,'#000000','#000000'],[.7,.3,1,'#40a0ff','#ff40ff'],[.3,.7,1,'#ff40ff','#40a0ff'],[.8,.8,2,'#ffffff','#ffffff'],[0,0,2,'#000000','#000000']]],
+ duck:['Kaczy taniec',[[.3,.05,1,'#ffd84a','#000000'],[.05,.3,1,'#000000','#ffd84a'],[.3,.05,1,'#ffd84a','#000000'],[.05,.3,1,'#000000','#ffd84a'],[.5,.5,2,'#ffd84a','#ffd84a'],[.08,.08,1,'#ff9a2a','#ff9a2a']]],
+ sunrise:['Wschód słońca',[[.05,.05,4,'#1a2a6c','#1a2a6c'],[.15,.15,4,'#b03a5b','#b03a5b'],[.3,.3,4,'#ff7a3a','#ff7a3a'],[.5,.5,4,'#ffc84a','#ffc84a'],[.65,.65,6,'#fff4d6','#fff4d6'],[.3,.3,4,'#ff9a5a','#ff9a5a']]],
+ rocket:['Start rakiety: 3, 2, 1…',[[.1,.1,1,'#ff3b3b','#ff3b3b'],[0,0,1,'#000000','#000000'],[.15,.15,1,'#ffb020','#ffb020'],[0,0,1,'#000000','#000000'],[.2,.2,1,'#4ade6b','#4ade6b'],[0,0,1,'#000000','#000000'],[.8,.8,4,'#ffffff','#ffffff'],[.05,.05,3,'#1a2240','#1a2240']]],
+ disco:['Disco',[[.5,.2,1,'#ff40ff','#40ffff'],[.2,.5,1,'#40ffff','#ffff40'],[.6,.6,1,'#ffff40','#ff40ff'],[.1,.1,1,'#ff4040','#4040ff'],[.4,.7,1,'#40ff80','#ff8040'],[.7,.4,1,'#ff8040','#40ff80']]],
+ pingpong:['Ping-pong',[[.6,.03,2,'#ffffff','#000000'],[.2,.2,1,'#7fd4ff','#7fd4ff'],[.03,.6,2,'#000000','#ffffff'],[.2,.2,1,'#7fd4ff','#7fd4ff']]],
+ rain:['Deszczowy dzień',[[.12,.08,3,'#7a8aa0','#5a6a80'],[.08,.14,3,'#5a6a80','#7a8aa0'],[.18,.18,2,'#a0b4cc','#a0b4cc'],[.05,.05,3,'#3a4a60','#3a4a60']]],
+ christmas:['Wesołych Świąt',[[.3,.3,2,'#ff2a2a','#1fae4b'],[.3,.3,2,'#1fae4b','#ff2a2a'],[.45,.45,2,'#ffd700','#ffd700'],[.15,.15,2,'#ffffff','#ffffff']]],
+ snow:['Śnieżynki',[[.08,.06,3,'#e8f4ff','#cfe6ff'],[.06,.1,3,'#cfe6ff','#ffffff'],[.12,.12,2,'#ffffff','#e8f4ff'],[.04,.04,2,'#9fc4ff','#9fc4ff']]],
+ siren:['Syrena',[[.5,.05,1,'#ff2020','#000000'],[.05,.5,1,'#000000','#2040ff']]],
+ volcano:['Wulkan',[[.05,.05,3,'#3a0a00','#3a0a00'],[.1,.1,2,'#8a1a00','#8a1a00'],[.15,.15,1,'#c23000','#c23000'],[.8,.8,3,'#ff6a00','#ff3000'],[.4,.4,2,'#ff9a20','#ff5a00'],[.1,.1,4,'#5a1000','#5a1000']]],
+ ocean:['Fale oceanu',[[.1,.3,4,'#0a3a6e','#2f8fb8'],[.3,.1,4,'#2f8fb8','#0a3a6e'],[.45,.45,2,'#bfeaff','#bfeaff'],[.15,.15,4,'#0f5a8a','#0f5a8a']]],
+ clock:['Tik-tak zegar',[[.25,0,1,'#ffffff','#000000'],[0,.25,1,'#000000','#ffffff'],[.25,0,1,'#ffffff','#000000'],[0,.25,1,'#000000','#ffffff'],[.6,.6,2,'#ffd700','#ffd700']]],
+ sos:['SOS alfabetem Morse’a',(()=>{const on=s=>[.45,.45,s,'#ffffff','#ffffff'],off=s=>[0,0,s,'#000000','#000000'],L=(d,g)=>[on(d),off(1),on(d),off(1),on(d),off(g)];return[...L(1,3),...L(3,3),...L(1,7)]})()],
+ show:['Wielkie show',[[.05,.05,4,'#1a2a6c','#1a2a6c'],[.15,.15,3,'#3a5cff','#3a5cff'],[.3,.1,1,'#ffffff','#3a5cff'],[.1,.3,1,'#3a5cff','#ffffff'],[.3,.1,1,'#ffffff','#3a5cff'],[.1,.3,1,'#3a5cff','#ffffff'],[.8,.8,3,'#ffffff','#ffffff'],[.6,.6,2,'#ffd27a','#ffd27a'],[0,0,3,'#000000','#000000']]],
+ aurora:['Zorza polarna',[[.12,.18,5,'#2affa0','#2a8cff'],[.18,.12,5,'#8a5cff','#2affa0'],[.15,.2,5,'#2a8cff','#ff5cc8'],[.08,.08,4,'#0a2a3a','#0a2a3a']]],
+ warsaw:['Pokaz multimedialny',[[.08,.08,2,'#ff40ff','#40ffff'],[.3,.04,1,'#ffffff','#000000'],[.04,.3,1,'#000000','#ffffff'],[.3,.04,1,'#ffffff','#000000'],[.04,.3,1,'#000000','#ffffff'],[.18,.18,2,'#ff2a2a','#ffffff'],[.4,.4,2,'#ffd700','#40ffff'],[.12,.24,2,'#40ff80','#ff40ff'],[.24,.12,2,'#ff40ff','#40ff80'],[.45,.45,3,'#ffffff','#ffffff'],[0,0,2,'#000000','#000000']]],
  finale:['Wielki finał',[[.2,.2,5,'#3a5cff','#3a5cff'],[.4,.4,4,'#a05cff','#a05cff'],[.6,.6,3,'#ff5cc8','#ff5cc8'],[.8,.8,6,'#ffffff','#ffffff'],[0,0,2,'#000000','#000000']]]};
 const mkSteps=k=>PRESETS[k][1].map(([a,b,s,ca,cb])=>({a,b,s,ca,cb}));
 let seq={steps:mkSteps('minute'),loop:true,smooth:true,lights:true};
@@ -500,12 +580,12 @@ function build(type,x,y,a=0){
   const d=T[type],cf={category:d.cat||C_PC,mask:d.cat?(C_ST|C_PC|C_NZ):15},o={density:d.rho/1e6,friction:d.fr||.7,frictionStatic:d.frs||1,slop:d.slop||.05,restitution:.04,frictionAir:.012,collisionFilter:cf};
   const parts=d.parts.map(s=>mk(s,x,y,o));
   const b=parts.length>1?Body.create({parts,...o}):parts[0];
-  b.off={x:x-b.position.x,y:y-b.position.y};b.kind=type;b.acc=0;if(d.emit||d.light)b.ch='A';if(d.light)b.light={...d.light};
+  b.off={x:x-b.position.x,y:y-b.position.y};b.kind=type;b.acc=0;if(d.emit||d.light)b.ch='A';if(d.light)b.light={...d.light};if(d.swing){b.spd=1;b.sw=0}
   if(a)Body.setAngle(b,a);Composite.add(eng.world,b);pieces.push(b);if(d.pin)pinAt(b);return b}
-function pinAt(b){b.pin=Constraint.create({pointA:{x:b.position.x,y:b.position.y},bodyB:b,pointB:{x:0,y:0},stiffness:1,length:0});Composite.add(eng.world,b.pin)}
+function pinAt(b){const pv=T[b.kind].pivot,o=pv?{x:b.off.x+pv[0],y:b.off.y+pv[1]}:{x:0,y:0},c=Math.cos(b.angle),s=Math.sin(b.angle),q={x:o.x*c-o.y*s,y:o.x*s+o.y*c};b.pin=Constraint.create({pointA:{x:b.position.x+q.x,y:b.position.y+q.y},bodyB:b,pointB:q,stiffness:1,length:0});Composite.add(eng.world,b.pin)}
 function origin(b){const c=Math.cos(b.angle),s=Math.sin(b.angle);return{x:b.position.x+b.off.x*c-b.off.y*s,y:b.position.y+b.off.x*s+b.off.y*c}}
 function toWorld(b,lx,ly){const c=Math.cos(b.angle),s=Math.sin(b.angle),X=lx+b.off.x,Y=ly+b.off.y;return{x:b.position.x+X*c-Y*s,y:b.position.y+X*s+Y*c}}
-function emitInfo(b){const e=T[b.kind].emit,p=toWorld(b,e[0],e[1]),c=Math.cos(b.angle),s=Math.sin(b.angle);return{p,dx:e[2]*c-e[3]*s,dy:e[2]*s+e[3]*c}}
+function emitInfo(b){const D=T[b.kind];let e=D.emit;if(D.swing){const a=b.sw||0,sa=Math.sin(a),ca=Math.cos(a);e=[15*sa,-6-15*ca,sa,-ca]}const p=toWorld(b,e[0],e[1]),c=Math.cos(b.angle),s=Math.sin(b.angle);return{p,dx:e[2]*c-e[3]*s,dy:e[2]*s+e[3]*c}}
 function removePiece(b){Composite.remove(eng.world,b);if(b.pin)Composite.remove(eng.world,b.pin);pieces=pieces.filter(q=>q!==b);if(sel===b)sel=null;if(drag&&drag.b===b)endDrag()}
 function clearAll(){[...pieces].forEach(removePiece);drops.forEach(d=>Composite.remove(eng.world,d));drops=[];ripples=[];spray=[]}
 function addDrop(x,y,vx,vy){const b=Bodies.circle(x,y,3.5,{friction:0,frictionStatic:0,frictionAir:.002,restitution:.08,density:.001,slop:.02,collisionFilter:{category:C_WA,mask:C_ST|C_PC|C_WA}});
@@ -519,8 +599,10 @@ Events.on(eng,'beforeUpdate',()=>{const sy=surfY(),gs=eng.gravity.scale;
   if(drag&&drag.b.isStatic)Body.setPosition(drag.b,{x:drag.tx-drag.ox,y:drag.ty-drag.oy});
   else if(drag){const b=drag.b,gx=b.position.x+drag.ox,gy=b.position.y+drag.oy;let vx=(drag.tx-gx)*.3,vy=(drag.ty-gy)*.3;const m=Math.hypot(vx,vy);if(m>30){vx*=30/m;vy*=30/m}
     Body.setVelocity(b,{x:vx,y:vy});Body.setAngularVelocity(b,0);b.force.y-=b.mass*eng.gravity.y*gs}});
+const SWP=[0,0,0],SWW=[0,2*Math.PI/4,2*Math.PI/1.6];
 function step(){
-  const dt=STEP/1000;clock+=dt;seqUpdate(dt);if(Math.abs(nightT-night)>.002)night+=(nightT-night)*Math.min(1,dt*1.2);
+  const dt=STEP/1000;clock+=dt;seqUpdate(dt);SWP[1]+=SWW[1]*dt;SWP[2]+=SWW[2]*dt;
+  for(const b of pieces)if(b.spd)b.sw=.6*Math.sin(SWP[b.spd])*(b.ch==='B'?-1:1);if(Math.abs(nightT-night)>.002)night+=(nightT-night)*Math.min(1,dt*1.2);
   if(pumpOn)for(const b of pieces){if(!T[b.kind].emit)continue;const v=vOut(b.ch);if(v<.3){b.acc=0;continue}b.acc+=RATE*dt;
     while(b.acc>=1){b.acc--;if(drops.length>=CAP||vol<DROP)continue;vol-=DROP;const e=emitInfo(b),j=(Math.random()-.5)*.06,vv=v*(1+(Math.random()-.5)*.04),c=Math.cos(j),s=Math.sin(j),dx=e.dx*c-e.dy*s,dy=e.dx*s+e.dy*c;
       const n0=drops.length;addDrop(e.p.x+dx*4,e.p.y+dy*4,dx*vv,dy*vv);if(drops.length>n0){const d=drops[drops.length-1];d.src=b.id;d.sq=++dseq}}}
@@ -579,13 +661,74 @@ const TEX=(()=>{const N=256,mk=f=>{const c=mkC(N,N),x=c.getContext('2d',{willRea
   stone:mk(x=>{grain(x,N,30);x.strokeStyle='rgba(90,75,55,.22)';x.lineWidth=.7;for(let i=0;i<8;i++){x.beginPath();let px=rn()*N,py=rn()*N;x.moveTo(px,py);for(let k=0;k<5;k++){px+=(rn()-.5)*30;py+=(rn()-.5)*30;x.lineTo(px,py)}x.stroke()}}),
   wood:mk(x=>{for(let y=0;y<N;y+=3){x.strokeStyle=`rgba(90,55,25,${.08+rn()*.18})`;x.lineWidth=.6+rn()*1.4;x.beginPath();x.moveTo(0,y);for(let X=0;X<=N;X+=16)x.lineTo(X,y+Math.sin(X*.05+y)*1.6);x.stroke()}grain(x,N,12)}),
   metal:mk(x=>{for(let y=0;y<N;y++){x.fillStyle=`rgba(0,0,0,${rn()*.07})`;x.fillRect(0,y,N,1)}grain(x,N,10)})}})();
-const matKey=m=>/marmur/.test(m)?'marble':/trawertyn/.test(m)?'trav':/brąz/.test(m)?'bronze':/drewno/.test(m)?'wood':/kamień|piaskowiec|cegła/.test(m)?'stone':/żeliwo|alumin|mosiądz|stal/.test(m)?'metal':null;
+/* ---------- realistic materials: procedural textures + baked relief lighting ---------- */
+const clp=v=>v<0?0:v>255?255:v,sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+function fbmTile(N,base,oct,seed,sx=1,sy=1){const out=new Float32Array(N*N);let amp=1,tot=0,s=seed*7919+13;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let o=0;o<oct;o++){const px=(base*sx)<<o,py=(base*sy)<<o,g=new Float32Array(px*py);for(let i=0;i<g.length;i++)g[i]=R();
+    for(let y=0;y<N;y++){const fy=y*py/N,yi=fy|0,ty=fy-yi,v=ty*ty*(3-2*ty),r0=(yi%py)*px,r1=((yi+1)%py)*px;
+      for(let x=0;x<N;x++){const fx=x*px/N,xi=fx|0,tx=fx-xi,u=tx*tx*(3-2*tx),x1=(xi+1)%px,a=g[r0+xi],b=g[r0+x1],c=g[r1+xi],d=g[r1+x1];
+        out[y*N+x]+=amp*(a+(b-a)*u+(c-a+(a-b+d-c)*u)*v)}}tot+=amp;amp*=.5}
+  for(let i=0;i<out.length;i++)out[i]/=tot;return out}
+function cells(N,k,seed){let s=seed;const R=()=>(s=(s*16807)%2147483647)/2147483647,pts=Array.from({length:k},()=>[R()*N,R()*N,R()]),id=new Float32Array(N*N),ed=new Float32Array(N*N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){let b1=1e9,b2=1e9,v=0;for(const[px,py,pv]of pts){let dx=Math.abs(x-px),dy=Math.abs(y-py);if(dx>N/2)dx=N-dx;if(dy>N/2)dy=N-dy;const d=dx*dx+dy*dy;if(d<b1){b2=b1;b1=d;v=pv}else if(d<b2)b2=d}
+    id[y*N+x]=v;ed[y*N+x]=Math.sqrt(b2)-Math.sqrt(b1)}return{id,ed}}
+// gen(N,S): S(i, multiply r,g,b, stain r,g,b,a, height)
+const MATS={
+ marble:{bump:.35,spec:.55,shin:45,gen(N,S){const n=fbmTile(N,3,6,11),m=fbmTile(N,5,5,29),c=fbmTile(N,4,4,23);
+   for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const t=Math.abs(Math.sin((x/N*2+y/N+n[i]*4)*Math.PI)),t2=Math.abs(Math.sin((-x/N+y/N*3+m[i]*6)*Math.PI)),v=(1-sst(0,.16,t))*(.35+.65*m[i]),v2=(1-sst(0,.05,t2))*.35,cl=(c[i]-.5)*26,d=v*48+v2*30;
+     S(i,252+cl-d,252+cl-d*.97,254+cl-d*.9,0,0,0,0,c[i]*.4)}}},
+ trav:{bump:1.6,spec:.08,shin:8,gen(N,S){const b=fbmTile(N,2,5,31,1,6),p=fbmTile(N,40,2,37,1,3),q=fbmTile(N,80,2,41),f=fbmTile(N,32,3,43);
+   for(let i=0;i<N*N;i++){const pore=sst(.74,.8,p[i])*.7+sst(.78,.84,q[i])*.45,bd=(b[i]-.5)*60,g=(f[i]-.5)*28,d=-bd-g+pore*70;
+     S(i,242-d*.9,238-d,228-d*1.15,120,95,60,pore*.2,b[i]*.6+f[i]*.3-pore*.45)}}},
+ stone:{bump:1.8,spec:.05,shin:6,gen(N,S){const g=fbmTile(N,64,3,51),b=fbmTile(N,4,5,53),k=fbmTile(N,180,1,57);
+   for(let i=0;i<N*N;i++){const sp=sst(.8,.88,k[i]),d=(g[i]-.5)*-60+(b[i]-.5)*-45+sp*45;S(i,234-d,230-d,222-d*1.1,90,75,55,sp*.15,g[i]*.7+b[i]*.4-sp*.3)}}},
+ granite:{bump:.9,spec:.3,shin:25,gen(N,S){const k=fbmTile(N,90,2,61),j=fbmTile(N,70,2,67),b=fbmTile(N,6,3,71);
+   for(let i=0;i<N*N;i++){const dk=sst(.6,.66,k[i]),pk=sst(.62,.68,j[i])*(1-dk),lt=1-sst(.32,.38,k[i]),v=235-dk*150+lt*20+(b[i]-.5)*30;S(i,v,v,v*1.01,225,160,150,pk*.4,k[i]*.6)}}},
+ wood:{bump:1.6,spec:.15,shin:14,gen(N,S){const w=fbmTile(N,3,4,81),f=fbmTile(N,2,4,83,1,48),k=fbmTile(N,8,3,87);
+   for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const r=y/N*18+w[i]*5,fr=r-Math.floor(r),ring=sst(.72,.98,fr)*(1-sst(.98,1,fr)),fb=(f[i]-.5)*80,kn=(k[i]-.5)*30,d=ring*75-fb-kn;
+     S(i,245-d*.85,240-d,232-d*1.2,0,0,0,0,f[i]*.8-ring*.6)}}},
+ bronze:{bump:1.8,spec:.3,shin:14,gen(N,S){const p=fbmTile(N,4,5,91),g=fbmTile(N,40,3,93),q=fbmTile(N,12,3,97);
+   for(let i=0;i<N*N;i++){const vg=sst(.58,.76,p[i])*.38,dk=sst(.48,.3,p[i])*.4,gg=(g[i]-.5)*40,st=sst(.62,.78,q[i])*.25;
+     S(i,178+gg,186+gg,176+gg,vg>dk?85:30,vg>dk?150:38,vg>dk?125:30,Math.max(vg,dk,st),g[i]*.5+p[i]*.4)}}},
+ brass:{bump:.5,spec:.9,shin:45,gen(N,S){const s=fbmTile(N,2,4,101,1,64),b=fbmTile(N,4,4,103),g=fbmTile(N,64,2,107);
+   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*55+(g[i]-.5)*20,tn=sst(.58,.8,b[i])*.45;S(i,238+st,238+st,236+st,105,72,30,tn,s[i]*.5+g[i]*.2)}}},
+ copper:{bump:.6,spec:.8,shin:40,gen(N,S){const s=fbmTile(N,2,4,111,1,64),b=fbmTile(N,4,4,113),v=fbmTile(N,8,3,117);
+   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*55,tn=sst(.6,.8,b[i])*.4,vg=sst(.7,.82,v[i])*.6;S(i,238+st,236+st,234+st,vg>tn?95:95,vg>tn?170:55,vg>tn?140:30,Math.max(tn,vg),s[i]*.5-vg*.4)}}},
+ steel:{bump:.6,spec:.7,shin:35,gen(N,S){const s=fbmTile(N,2,4,121,1,80),b=fbmTile(N,5,5,123),g=fbmTile(N,80,2,127);
+   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*45+(g[i]-.5)*18,rs=sst(.7,.86,b[i])*.55;S(i,236+st,238+st,242+st,135,68,28,rs,s[i]*.4+g[i]*.3-rs*.4)}}},
+ iron:{bump:2,spec:.35,shin:16,gen(N,S){const g=fbmTile(N,48,3,131),b=fbmTile(N,5,4,133);
+   for(let i=0;i<N*N;i++){const d=(g[i]-.5)*-80,rs=sst(.66,.84,b[i])*.4;S(i,228+d,228+d,232+d,115,58,28,rs,g[i]*.8)}}},
+ galv:{bump:.4,spec:.6,shin:30,gen(N,S){const C=cells(N,90,141),g=fbmTile(N,64,2,143);
+   for(let i=0;i<N*N;i++){const v=205+C.id[i]*45+(g[i]-.5)*14-(1-sst(0,2.5,C.ed[i]))*25;S(i,v,v+2,v+5,0,0,0,0,C.id[i]*.5)}}},
+ rubber:{bump:.25,spec:.55,shin:22,gen(N,S){const g=fbmTile(N,64,2,151);for(let i=0;i<N*N;i++){const v=248+(g[i]-.5)*14;S(i,v,v,v,0,0,0,0,g[i]*.3)}}},
+ organic:{bump:1,spec:.12,shin:10,gen(N,S){const g=fbmTile(N,32,3,161),b=fbmTile(N,6,3,163);for(let i=0;i<N*N;i++){const v=238+(g[i]-.5)*40+(b[i]-.5)*20;S(i,v,v,v,0,0,0,0,g[i]*.6)}}}};
+const matOf=m=>(m=m||'',/marmur/.test(m)?'marble':/trawertyn/.test(m)?'trav':/granit/.test(m)?'granite':/brąz/.test(m)?'bronze':/drewno/.test(m)?'wood':/cegła/.test(m)?'stone':/miedź/.test(m)?'copper':/mosiądz/.test(m)?'brass':/ocynk/.test(m)?'galv':/żeliwo/.test(m)?'iron':/stal|alumin/.test(m)?'steel':/kamień|piaskowiec/.test(m)?'stone':/guma/.test(m)?'rubber':'organic');
+const MT={};
+function matTile(k){if(MT[k])return MT[k];const N=512,M=MATS[k],mi=new ImageData(N,N),si=new ImageData(N,N),h=new Float32Array(N*N),A=mi.data,B=si.data;let any=0;
+  M.gen(N,(i,r,g,b,sr,sg,sb,sa,hv)=>{const o=i*4;A[o]=clp(r);A[o+1]=clp(g);A[o+2]=clp(b);A[o+3]=255;if(sa>0){B[o]=sr;B[o+1]=sg;B[o+2]=sb;B[o+3]=clp(sa*255);any=1}h[i]=hv});
+  const mul=mkC(N,N);mul.getContext('2d').putImageData(mi,0,0);let st=null;if(any){st=mkC(N,N);st.getContext('2d').putImageData(si,0,0)}return MT[k]={mul,st,h,N}}
+function boxBlur(a,w,h,r){const t=new Float32Array(a.length),k=1/(2*r+1);
+  for(let y=0;y<h;y++){const o=y*w;let s=0;for(let x=-r;x<=r;x++)s+=a[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[o+x]=s*k;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=s*k;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return a}
+function relief(x,w,h,tl,ox,oy,M){const im=x.getImageData(0,0,w,h),D=im.data,n=w*h,A=new Float32Array(n),L=new Float32Array(n),H=new Float32Array(n),N=tl.N,TH=tl.h;
+  for(let i=0;i<n;i++){const a=D[i*4+3]/255;A[i]=a;L[i]=a*(D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11)/255}
+  boxBlur(A,w,h,3);boxBlur(A,w,h,3);boxBlur(L,w,h,1);
+  for(let y=0;y<h;y++){const ty=((y+oy)%N)*N;for(let X=0;X<w;X++){const i=y*w+X;H[i]=Math.sqrt(A[i])*4.5+L[i]*.9+TH[ty+(X+ox)%N]*M.bump}}
+  let lx=-.45,ly=-.7,lz=.55;const ln=Math.hypot(lx,ly,lz);lx/=ln;ly/=ln;lz/=ln;let hx=lx,hy=ly,hz=lz+1;const hn=Math.hypot(hx,hy,hz);hx/=hn;hy/=hn;hz/=hn;const sp0=Math.pow(hz,M.shin);
+  for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=y*w+X,o=i*4,a=D[o+3];if(a<8)continue;
+    const gx=(H[i+1]-H[i-1])*.5,gy=(H[i+w]-H[i-w])*.5,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl,df=nx*lx+ny*ly+nz*lz,
+      wg=sst(.45,.85,a/255),f=1+(df-lz)*1.3*wg,sp=Math.max(0,Math.pow(Math.max(0,nx*hx+ny*hy+nz*hz),M.shin)-sp0)*M.spec*255*wg,ao=1-(1-sst(.15,.7,A[i]))*.18*wg;
+    D[o]=clp(D[o]*f*ao+sp);D[o+1]=clp(D[o+1]*f*ao+sp);D[o+2]=clp(D[o+2]*f*ao+sp)}
+  x.putImageData(im,0,0)}
 const SPR={};
-function sprite(t){if(SPR[t])return SPR[t];const d=T[t],[x0,y0,x1,y1]=d.box,P=46,S=2,w=x1-x0+2*P,h=y1-y0+2*P,c=mkC(w*S|0,h*S|0),x=c.getContext('2d');
-  x.scale(S,S);x.translate(P-x0,P-y0);d.draw(x);const k=matKey(d.mat);
-  if(k){const m=mkC(c.width,c.height),mx=m.getContext('2d');mx.drawImage(c,0,0);mx.globalCompositeOperation='source-in';mx.fillStyle=mx.createPattern(TEX[k],'repeat');mx.fillRect(0,0,m.width,m.height);
-    x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='multiply';x.globalAlpha=k==='marble'?.7:.6;x.drawImage(m,0,0)}
+function sprite(t){if(SPR[t])return SPR[t];const d=T[t],[x0,y0,x1,y1]=d.box,P=46,S=2,w=x1-x0+2*P,h=y1-y0+2*P,c=mkC(w*S|0,h*S|0),x=c.getContext('2d',{willReadFrequently:true});
+  x.scale(S,S);x.translate(P-x0,P-y0);d.draw(x);x.setTransform(1,0,0,1,0,0);
+  const k=matOf(d.mat),M=MATS[k],tl=matTile(k),W2=c.width,H2=c.height;let hs=7;for(const ch of t)hs=(hs*31+ch.charCodeAt(0))>>>0;const ox=hs%tl.N,oy=(hs>>>9)%tl.N;
+  const lay=(src,op)=>{const m=mkC(W2,H2),mx=m.getContext('2d');mx.translate(-ox,-oy);mx.fillStyle=mx.createPattern(src,'repeat');mx.fillRect(ox,oy,W2,H2);mx.setTransform(1,0,0,1,0,0);mx.globalCompositeOperation='destination-in';mx.drawImage(c,0,0);x.globalCompositeOperation=op;x.drawImage(m,0,0)};
+  lay(tl.mul,'multiply');if(tl.st)lay(tl.st,'source-atop');x.globalCompositeOperation='source-over';
+  relief(x,W2,H2,tl,ox,oy,M);
   return SPR[t]={c,x:x0-P,y:y0-P,w,h}}
+const ICQ=[];function icPump(){const f=ICQ.shift();if(f){f();setTimeout(icPump,0)}}
 function grainBg(k){const top=k==='trevi'?60:k==='plac'?370:346;bx.save();bx.beginPath();bx.rect(0,top,W,H-top);bx.clip();bx.globalCompositeOperation='multiply';bx.globalAlpha=.45;bx.fillStyle=bx.createPattern(k==='trevi'?TEX.trav:TEX.stone,'repeat');bx.fillRect(0,top,W,H-top);bx.restore()}
 
 /* ---------- water (liquid rendering) ---------- */
@@ -612,7 +755,7 @@ function renderWater(){wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,WCv.width,W
 /* ---------- render ---------- */
 function drawPiece(c,b){const d=T[b.kind];c.save();c.translate(b.position.x,b.position.y);c.rotate(b.angle);c.translate(b.off.x,b.off.y);
   c.shadowColor='rgba(25,18,10,.3)';c.shadowBlur=9;c.shadowOffsetY=4;
-  if(d.light)d.draw(c,b);else{const sp=sprite(b.kind);c.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h)}c.restore()}
+  if(d.light||d.live)d.draw(c,b);else{const sp=sprite(b.kind);c.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h)}c.restore()}
 function render(){
   const K=KITS[kit],sy=surfY();
   ctx.drawImage(bgC,0,0,W,H);
@@ -714,9 +857,9 @@ $('exSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v!=='')examp
 $('coin').onclick=()=>{const b=build('coin',W-30,330,Math.random()*3);Body.setVelocity(b,{x:(-4.5-Math.random()*3)*PPM/60,y:(-5-Math.random()*2)*PPM/60});Body.setAngularVelocity(b,.3)};
 for(const k of Object.keys(KITS))$('k-'+k).onclick=()=>setKit(k,true);
 
-function applyOpts(b,o){if(o.ch)b.ch=o.ch;if(b.light){if(o.col)b.light.col=o.col;if(o.int)b.light.int=o.int;if(o.beam)b.light.beam=o.beam}if(o.anch)anchor(b,true)}
+function applyOpts(b,o){if(o.ch)b.ch=o.ch;if(o.spd!=null&&b.spd!=null)b.spd=o.spd;if(b.light){if(o.col)b.light.col=o.col;if(o.int)b.light.int=o.int;if(o.beam)b.light.beam=o.beam}if(o.anch)anchor(b,true)}
 let exTok=0;
-function example(i=0){const E=KITS[kit].exs[i];if(!E)return;const list=E[1],op=E[2],tok=++exTok,D=200,free=[];clearAll();vol=VOL0;lost=0;
+function example(i=0){const E=KITS[kit].exs[i];if(!E)return;const list=E[1],op=E[2],tok=++exTok,D=200,free=[];clearAll();vol=VOL0;lost=0;if(seqPlay&&!(op&&op.play)){seqPlay=false;seqT=0;syncSeq()}
   if(op){if(op.vol)vol=op.vol;if(op.P){P=op.P;syncUI()}if(op.info)setTimeout(()=>{if(tok===exTok)toast={s:op.info,t:5}},600);if(op.night!=null)night=nightT=op.night;if(op.traj!=null){showTraj=!!op.traj;$('traj').checked=showTraj}if(op.seq){seq.steps=Array.isArray(op.seq)?op.seq.map(([a,b,s,ca,cb])=>({a,b,s,ca,cb})):mkSteps(op.seq);seqT=0;renderSeq()}if(op.play){seqPlay=true;seqT=0;seqUpdate(0);pumpOn=true;syncUI();syncSeq()}}
   list.forEach(([t,x,y,a,o],j)=>setTimeout(()=>{if(tok!==exTok)return;const b=build(t,x,o&&o.anch?y:y-3,a||0);if(o){applyOpts(b,o);if(o.free)free.push(b)}},j*D));
   const fm=Math.max(0,...list.map(e=>e[4]&&e[4].free||0));
@@ -726,7 +869,7 @@ function syncUI(){$('pump').textContent='Pompa: '+(pumpOn?'wł.':'wył.');$('pum
 function buildPalette(){const pal=$('pal');pal.innerHTML='';
   for(const[label,list]of[['Fontanna',KITS[kit].pieces],['Inżynieria i architektura',ENG],['Oświetlenie',LIGHTS]]){const h=document.createElement('h3');h.textContent=label;pal.append(h);
   for(const t of list){const d=T[t],btn=document.createElement('button');btn.type='button';const ic=document.createElement('canvas');ic.width=120;ic.height=120;const c=ic.getContext('2d'),[x0,y0,x1,y1]=d.box,s=Math.min(104/(x1-x0),104/(y1-y0),3);
-    c.translate(60,60);c.scale(s,s);c.translate(-(x0+x1)/2,-(y0+y1)/2);d.draw(c);const sp=document.createElement('span');sp.textContent=d.name;btn.append(ic,sp);
+    c.translate(60,60);c.scale(s,s);c.translate(-(x0+x1)/2,-(y0+y1)/2);d.draw(c);if(!d.light&&!d.live){if(!ICQ.length)setTimeout(icPump,30);ICQ.push(()=>{if(!ic.isConnected)return;const sp=sprite(t);c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,120,120);c.restore();c.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h)})}const sp=document.createElement('span');sp.textContent=d.name;btn.append(ic,sp);
     btn.addEventListener('pointerdown',e=>{e.preventDefault();pending={type:t,pid:e.pointerId}});btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=build(t,380+Math.random()*240,70);save()}});pal.append(btn)}}}
 function setKit(k,reset){kit=k;for(const q of Object.keys(KITS))$('k-'+q).setAttribute('aria-pressed',q===k);
   bx.clearRect(0,0,W,H);({trevi:bgTrevi,plac:bgPlaza}[k]||bgBethesda)(bx);grainBg(k);$('coin').hidden=k!=='trevi';$('about').innerHTML=KITS[k].about;buildPalette();$('exSel').innerHTML='<option value="">Gotowe fontanny…</option>'+KITS[k].exs.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
@@ -738,12 +881,13 @@ function insp(force){if(!force&&inspFor===sel)return;inspFor=sel;const el=$('ins
   if(!sel){el.innerHTML='<p class="f">Kliknij element na scenie. Tu przykręcisz go w miejscu, przypiszesz do kanału sekwencera i ustawisz jego światło.</p>';return}
   const d=T[sel.kind],m=sel.area/PPM/PPM*.5*d.rho,ms=m>=1000?nf(m/1000)+' t':Math.round(m)+' kg',isCh=d.emit||d.light;
   el.innerHTML=`<p class="f"><b>${d.name}</b>, ${d.mat}, ${ms}${sel.anch?'. <b>Zamocowany.</b>':''}</p>
-  <div class="bar">${sel.pin?'<span class="f">Koło wodne obraca się na własnej osi.</span>':`<button id="ancB" aria-pressed="${!!sel.anch}">${sel.anch?'Odepnij':'Zamocuj w miejscu'}</button>`}
-  ${isCh?`<span class="seg">Kanał <button data-ch="A" aria-pressed="${sel.ch!=='B'}">A</button><button data-ch="B" aria-pressed="${sel.ch==='B'}">B</button></span>`:''}</div>
+  <div class="bar">${sel.pin?`<span class="f">${d.name}: obraca się na własnej osi.</span>`:`<button id="ancB" aria-pressed="${!!sel.anch}">${sel.anch?'Odepnij':'Zamocuj w miejscu'}</button>`}
+  ${isCh?`<span class="seg">Kanał <button data-ch="A" aria-pressed="${sel.ch!=='B'}">A</button><button data-ch="B" aria-pressed="${sel.ch==='B'}">B</button></span>`:''}
+  ${d.swing?`<span class="seg">Ruch ${['Stop','Wolno','Szybko'].map((n,i)=>`<button data-sp="${i}" aria-pressed="${sel.spd===i}">${n}</button>`).join('')}</span>`:''}</div>
   ${d.light?`<div class="ctl"><span>Kolor światła</span><input type="color" id="lcol" value="${sel.light.col}" aria-label="Kolor światła"></div>
   <div class="ctl"><span>Natężenie</span><input type="range" id="lint" min="0.2" max="1.6" step="0.05" value="${sel.light.int}" aria-label="Natężenie światła"><b id="lintv">${Math.round(sel.light.int*100)}%</b></div>
   ${d.cone?`<div class="ctl"><span>Kąt wiązki</span><input type="range" id="lbeam" min="6" max="70" step="1" value="${sel.light.beam}" aria-label="Kąt wiązki"><b id="lbeamv">${sel.light.beam}°</b></div>`:''}`:''}`}
-$('inspB').addEventListener('click',e=>{const t=e.target;if(!sel)return;if(t.id==='ancB')anchor(sel,!sel.anch);else if(t.dataset.ch){sel.ch=t.dataset.ch;insp(true)}});
+$('inspB').addEventListener('click',e=>{const t=e.target;if(!sel)return;if(t.id==='ancB')anchor(sel,!sel.anch);else if(t.dataset.ch){sel.ch=t.dataset.ch;insp(true)}else if(t.dataset.sp!=null){sel.spd=+t.dataset.sp;insp(true)}});
 $('inspB').addEventListener('input',e=>{const t=e.target;if(!sel||!sel.light)return;if(t.id==='lcol')sel.light.col=t.value;else if(t.id==='lint'){sel.light.int=+t.value;$('lintv').textContent=Math.round(sel.light.int*100)+'%'}else if(t.id==='lbeam'){sel.light.beam=+t.value;$('lbeamv').textContent=t.value+'°'}});
 $('anc').onclick=()=>{if(sel)anchor(sel,!sel.anch)};
 $('autoA').onchange=e=>{autoA=e.target.checked};
@@ -801,10 +945,10 @@ function stats(){insp();uiTick();const v=vOut('A'),h=v*v/2/g;let ang=null,R=null
   $('stats').innerHTML=rows.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
 
 /* ---------- persistence across reloads ---------- */
-function snap(){return{kit,P,pumpOn,showTraj,vol,lost,night:nightT,LIT,seq,autoA,pieces:pieces.map(b=>{const o=origin(b);return{t:b.kind,x:o.x,y:o.y,a:b.angle,ch:b.ch,light:b.light,anch:!!b.anch}})}}
+function snap(){return{kit,P,pumpOn,showTraj,vol,lost,night:nightT,LIT,seq,autoA,pieces:pieces.map(b=>{const o=origin(b);return{t:b.kind,x:o.x,y:o.y,a:b.angle,ch:b.ch,light:b.light,anch:!!b.anch,spd:b.spd}})}}
 function save(){}
 function start(d){size();syncUI();
-  if(d&&d.kit&&KITS[d.kit]){P=d.P??P;pumpOn=d.pumpOn??true;showTraj=d.showTraj??true;vol=d.vol??VOL0;lost=d.lost??0;night=nightT=d.night??0;Object.assign(LIT,d.LIT||{});if(d.seq&&Array.isArray(d.seq.steps))seq=d.seq;autoA=!!d.autoA;setKit(d.kit,false);(d.pieces||[]).forEach(p=>{if(!T[p.t])return;const b=build(p.t,p.x,p.y,p.a);if(p.ch)b.ch=p.ch;if(p.light)b.light=p.light;if(p.anch)anchor(b,true)});syncUI()}
+  if(d&&d.kit&&KITS[d.kit]){P=d.P??P;pumpOn=d.pumpOn??true;showTraj=d.showTraj??true;vol=d.vol??VOL0;lost=d.lost??0;night=nightT=d.night??0;Object.assign(LIT,d.LIT||{});if(d.seq&&Array.isArray(d.seq.steps))seq=d.seq;autoA=!!d.autoA;setKit(d.kit,false);(d.pieces||[]).forEach(p=>{if(!T[p.t])return;const b=build(p.t,p.x,p.y,p.a);if(p.ch)b.ch=p.ch;if(p.light)b.light=p.light;if(p.spd!=null&&b.spd!=null)b.spd=p.spd;if(p.anch)anchor(b,true)});syncUI()}
   else setKit('bethesda',true);
   syncLight();renderSeq();setInterval(stats,250);stats();requestAnimationFrame(t=>{last=t;loop(t)})}
 addEventListener('resize',size);
