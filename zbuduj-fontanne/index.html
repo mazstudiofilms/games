@@ -25,6 +25,8 @@ button,select{font:600 15px Inter,sans-serif;min-height:44px;border-radius:10px;
 button:hover{border-color:var(--water)}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 2px 6px}
+#saveBox[hidden]{display:none}#saveBox{background:#0c2940;color:#eef4f8;border-radius:12px;padding:10px 12px}#saveBox label{display:flex;align-items:center;gap:8px;flex:1 1 260px;font-weight:600}
+#saveName{font:500 15px Inter,sans-serif;min-height:44px;border-radius:10px;border:2px solid #0002;padding:6px 10px;flex:1 1 160px}#saveList{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;align-items:center;font-size:14px}#saveList button{min-height:36px;padding:4px 10px;font-size:13px}
 .bar .grow{flex:1 1 220px;display:flex;align-items:center;gap:10px;font-size:15px}
 .bar input[type=range]{flex:1;accent-color:var(--water);min-height:44px}
 .bar label.chk{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
@@ -109,8 +111,15 @@ kbd{background:#ffffff22;border-radius:4px;padding:0 5px;font:inherit}
       <button id="del">Usuń</button>
       <button id="coin" hidden>Rzuć monetę</button>
       <select id="exSel" aria-label="Gotowe fontanny"></select>
+      <button id="saveBtn">💾 Zapisz</button>
       <button id="clr">Wyczyść</button>
       <button id="fill">Dolej wody</button>
+      <label class="chk"><input id="autoW" type="checkbox" checked> Auto-dolewanie</label>
+    </div>
+    <div class="bar" id="saveBox" hidden>
+      <label>Nazwa fontanny <input id="saveName" type="text" maxlength="40" placeholder="np. Moja wielka fontanna"></label>
+      <button id="saveOk">Zapisz</button><button id="saveNo">Anuluj</button>
+      <div id="saveList"></div>
     </div>
     <div class="pal" id="pal" aria-label="Elementy"></div>
   </div>
@@ -519,7 +528,7 @@ function bgTrevi(c){
   c.fillStyle='#4a4846';c.fillRect(0,G,W,H-G);c.fillStyle='#5d5a56';for(let y=G+2;y<H;y+=10)for(let x=(y/10%2)*6;x<W;x+=12){c.fillRect(x,y,10,8)}}
 
 /* ---------- state ---------- */
-let kit='bethesda',pieces=[],drops=[],vol=VOL0,lost=0,pumpOn=true,P=.3,showTraj=true,sel=null,drag=null,pending=null,ripples=[],toast=null,coinsMsg=false,clock=0;
+let kit='bethesda',pieces=[],drops=[],vol=VOL0,lost=0,pumpOn=true,P=.3,showTraj=true,sel=null,drag=null,pending=null,ripples=[],toast=null,coinsMsg=false,clock=0,autoW=true,filling=false,refilled=0;
 let night=0,nightT=0,autoA=false,seqPlay=false,seqT=0,SQ={a:.3,b:.3,ca:'#ffffff',cb:'#ffffff',i:0};
 const LIT={fac:true,temp:3000,facI:.9,pool:true,poolC:'#2fb8ff',lamps:true};
 const PRESETS={minute:['Minuta cicho, 20 s mocno',[[.12,.12,60,'#7fd4ff','#7fd4ff'],[.6,.6,20,'#ffffff','#ff7ad9']]],
@@ -619,6 +628,7 @@ function step(){
     if((x<=IN0||x>=IN1)&&y>RIM-4||x<-20||x>W+20||y>H+20){if(!(x>=40&&x<=60||x>=940&&x<=960)||y>G-2){lost+=DROP;if(x>0&&x<W&&y<H)sndHit(x,1);Composite.remove(eng.world,d);return false}}
     return true});
   const maxV=(G-RIM-4)*LPPX;if(vol>maxV){lost+=vol-maxV;vol=maxV}
+  if(autoW){if(vol<VOL0*.9)filling=true;if(filling){const a=Math.min(Math.max(0,VOL0-vol),350*dt);vol+=a;refilled+=a;if(vol>=VOL0-.5)filling=false}}else filling=false;
   sndTick(dt);
 }
 
@@ -764,6 +774,9 @@ function render(){
   for(const b of pieces)if(b.pin){const{x,y}=b.pin.pointA,yb=Math.min(G,y+90);ctx.strokeStyle='#5b4027';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-30,yb);ctx.lineTo(x,y);ctx.lineTo(x+30,yb);ctx.stroke()}
   for(const b of pieces)drawPiece(ctx,b);
   for(const b of pieces)if(b.anch){const{x,y}=b.position;ctx.fillStyle='#d5d9de';ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(x+5.5*Math.cos(a),y+5.5*Math.sin(a))}ctx.closePath();ctx.fill();ctx.strokeStyle='#3d4249';ctx.lineWidth=1.3;ctx.stroke();ctx.fillStyle='#3d4249';circ(ctx,x,y,1.8);ctx.fill()}
+  if(filling){const sy2=surfY(),t=clock*20;ctx.fillStyle=lg(ctx,0,RIM-16,0,RIM-6,[BRASS[0],BRASS[2]]);ctx.fillRect(IN1-26,RIM-16,30,9);ctx.fillRect(IN1-30,RIM-18,6,13);
+    ctx.strokeStyle='rgba(200,235,255,.85)';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(IN1-29,RIM-8);ctx.quadraticCurveTo(IN1-36,RIM,IN1-37,sy2);ctx.stroke();
+    ctx.fillStyle='rgba(235,248,255,.8)';for(let k=0;k<4;k++){circ(ctx,IN1-37+Math.sin(t+k*2)*6,sy2-2-Math.abs(Math.cos(t*.7+k))*5,1.6);ctx.fill()}}
   renderWater();
   ctx.fillStyle=lg(ctx,0,sy,0,G,K.water);ctx.beginPath();ctx.moveTo(IN0,G);for(let x=IN0;x<=IN1;x+=10)ctx.lineTo(x,sy+Math.sin(x*.045+clock*2.2)*1.4+Math.sin(x*.13-clock*3)*.6);ctx.lineTo(IN1,G);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();for(let x=IN0;x<=IN1;x+=10){const y=sy+Math.sin(x*.045+clock*2.2)*1.4+Math.sin(x*.13-clock*3)*.6;x===IN0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();
@@ -853,7 +866,29 @@ $('pres').oninput=e=>{P=+e.target.value;syncUI();save()};
 $('traj').onchange=e=>{showTraj=e.target.checked;save()};
 $('clr').onclick=()=>{clearAll();save()};
 $('fill').onclick=()=>{vol=VOL0;lost=0;save()};
-$('exSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v!=='')example(+v)};
+$('exSel').onchange=e=>{const v=e.target.value;e.target.value='';if(v==='')return;if(v[0]==='s'){const it=store()[+v.slice(1)];if(it)loadProject(it.d,it.name)}else example(+v)};
+/* ---------- saving projects ---------- */
+const SKEY='zbudujFontanne.saved';let MEMS=[];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function store(){try{const v=JSON.parse(localStorage.getItem(SKEY)||'[]');return Array.isArray(v)?v:[]}catch(_){return MEMS}}
+function putStore(a){MEMS=a;try{localStorage.setItem(SKEY,JSON.stringify(a));return true}catch(_){return false}}
+function fillExSel(){const S=store();$('exSel').innerHTML='<option value="">Gotowe fontanny…</option>'+KITS[kit].exs.map((e,i)=>`<option value="${i}">${esc(e[0])}</option>`).join('')+(S.length?'<optgroup label="Moje fontanny">'+S.map((x,i)=>`<option value="s${i}">💾 ${esc(x.name)}</option>`).join('')+'</optgroup>':'')}
+function renderSaveList(){const S=store();$('saveList').innerHTML=S.length?'<span>Zapisane:</span>'+S.map((x,i)=>`<button type="button" data-del="${i}" aria-label="Usuń zapis ${esc(x.name)}">${esc(x.name)} ✕</button>`).join(''):'<span>Nie masz jeszcze zapisanych fontann.</span>'}
+function openSave(){$('saveBox').hidden=false;renderSaveList();const n=$('saveName');n.value='';n.focus()}
+function closeSave(){$('saveBox').hidden=true;$('saveBtn').focus()}
+function doSave(){const name=$('saveName').value.trim().replace(/\s+/g,' ');if(!name){$('saveName').focus();toast={s:'Najpierw wpisz nazwę fontanny',t:2.5};return}
+  const S=store(),d=JSON.parse(JSON.stringify(snap())),i=S.findIndex(x=>x.name.toLowerCase()===name.toLowerCase()),it={name,d,at:Date.now()};if(i>=0)S[i]=it;else S.push(it);
+  const ok=putStore(S);fillExSel();closeSave();toast={s:(i>=0?'Zaktualizowano: ':'Zapisano: ')+name+(ok?'':' (tylko do zamknięcia strony)'),t:3}}
+function loadProject(d,name){exTok++;clearAll();seqPlay=false;seqT=0;P=d.P??P;pumpOn=d.pumpOn??true;showTraj=d.showTraj??true;vol=d.vol??VOL0;lost=0;refilled=0;night=nightT=d.night??0;Object.assign(LIT,d.LIT||{});
+  if(d.seq&&Array.isArray(d.seq.steps))seq=JSON.parse(JSON.stringify(d.seq));autoA=!!d.autoA;if(d.autoW!=null){autoW=!!d.autoW;$('autoW').checked=autoW}
+  setKit(KITS[d.kit]?d.kit:'plac',false);(d.pieces||[]).forEach(p=>{if(!T[p.t])return;const b=build(p.t,p.x,p.y,p.a);if(p.ch)b.ch=p.ch;if(p.light)b.light={...p.light};if(p.spd!=null&&b.spd!=null)b.spd=p.spd;if(p.anch)anchor(b,true)});
+  syncUI();syncLight();renderSeq();if(d.play&&seq.steps.length){seqPlay=true;seqT=0;seqUpdate(0)}syncSeq();sel=null;toast={s:'Wczytano: '+name,t:3}}
+$('saveBtn').onclick=()=>$('saveBox').hidden?openSave():closeSave();
+$('saveOk').onclick=doSave;$('saveNo').onclick=closeSave;
+$('saveName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSave()}else if(e.key==='Escape')closeSave()});
+$('saveList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Na pewno usunąć?';return}
+  const S=store(),i=+b.dataset.del,x=S[i];if(!x)return;S.splice(i,1);putStore(S);fillExSel();renderSaveList();toast={s:'Usunięto: '+x.name,t:2.5}});
+$('autoW').onchange=e=>{autoW=e.target.checked;save()};
 $('coin').onclick=()=>{const b=build('coin',W-30,330,Math.random()*3);Body.setVelocity(b,{x:(-4.5-Math.random()*3)*PPM/60,y:(-5-Math.random()*2)*PPM/60});Body.setAngularVelocity(b,.3)};
 for(const k of Object.keys(KITS))$('k-'+k).onclick=()=>setKit(k,true);
 
@@ -872,7 +907,7 @@ function buildPalette(){const pal=$('pal');pal.innerHTML='';
     c.translate(60,60);c.scale(s,s);c.translate(-(x0+x1)/2,-(y0+y1)/2);d.draw(c);if(!d.light&&!d.live){if(!ICQ.length)setTimeout(icPump,30);ICQ.push(()=>{if(!ic.isConnected)return;const sp=sprite(t);c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,120,120);c.restore();c.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h)})}const sp=document.createElement('span');sp.textContent=d.name;btn.append(ic,sp);
     btn.addEventListener('pointerdown',e=>{e.preventDefault();pending={type:t,pid:e.pointerId}});btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=build(t,380+Math.random()*240,70);save()}});pal.append(btn)}}}
 function setKit(k,reset){kit=k;for(const q of Object.keys(KITS))$('k-'+q).setAttribute('aria-pressed',q===k);
-  bx.clearRect(0,0,W,H);({trevi:bgTrevi,plac:bgPlaza}[k]||bgBethesda)(bx);grainBg(k);$('coin').hidden=k!=='trevi';$('about').innerHTML=KITS[k].about;buildPalette();$('exSel').innerHTML='<option value="">Gotowe fontanny…</option>'+KITS[k].exs.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
+  bx.clearRect(0,0,W,H);({trevi:bgTrevi,plac:bgPlaza}[k]||bgBethesda)(bx);grainBg(k);$('coin').hidden=k!=='trevi';$('about').innerHTML=KITS[k].about;buildPalette();fillExSel();
   if(reset){clearAll();vol=VOL0;lost=0;coinsMsg=false;example()}}
 
 /* ---------- inspector ---------- */
@@ -937,7 +972,7 @@ function stats(){insp();uiTick();const v=vOut('A'),h=v*v/2/g;let ang=null,R=null
   const mass=sel?sel.area/PPM/PPM*.5*T[sel.kind].rho:null;
   const vb=vOut('B');const rows=[[nf(v)+' m/s'+(Math.abs(vb-v)>.05?' · B '+nf(vb):''),'prędkość wylotu (kanał A'+(Math.abs(vb-v)>.05?' i B)':')')],[nf(h)+' m','maks. wysokość strumienia'],
     [R!=null&&R>0?nf(R)+' m':'–',ang!=null?`zasięg dyszy pod kątem ${Math.round(ang*180/Math.PI)}°`:'zasięg (dodaj dyszę)'],
-    [Math.round(vol)+' L','woda w basenie'],[drops.length*DROP+' L','woda w locie i w czaszach'],[Math.round(lost)+' L','rozchlapane poza fontannę'],
+    [Math.round(vol)+' L','woda w basenie'],[drops.length*DROP+' L','woda w locie i w czaszach'],[Math.round(lost)+' L','rozchlapane poza fontannę'],[Math.round(refilled)+' L',autoW?(filling?'dolewanie: zawór otwarty':'dolane automatycznie'):'auto-dolewanie wyłączone'],
     [sel?(mass>=1000?nf(mass/1000)+' t':Math.round(mass)+' kg'):'–',sel?`${T[sel.kind].name}, ${T[sel.kind].mat}`:'kliknij element, by zobaczyć masę']];
   const tw=pieces.find(b=>T[b.kind].tank);if(tw&&tw.h!=null)rows.push([nf(tw.v||0)+' m/s',`wieża: słup ${nf(tw.h,2)} m, p = ${nf(1000*g*tw.h/1000)} kPa`]);
   const wh=pieces.find(b=>b.kind==='wheel');if(wh){const av=Body.getAngularVelocity?Body.getAngularVelocity(wh):wh.angularVelocity;rows.push([Math.round(Math.abs(av)*3600/(2*Math.PI))+' obr./min','koło wodne'])}
@@ -945,7 +980,7 @@ function stats(){insp();uiTick();const v=vOut('A'),h=v*v/2/g;let ang=null,R=null
   $('stats').innerHTML=rows.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
 
 /* ---------- persistence across reloads ---------- */
-function snap(){return{kit,P,pumpOn,showTraj,vol,lost,night:nightT,LIT,seq,autoA,pieces:pieces.map(b=>{const o=origin(b);return{t:b.kind,x:o.x,y:o.y,a:b.angle,ch:b.ch,light:b.light,anch:!!b.anch,spd:b.spd}})}}
+function snap(){return{kit,P,pumpOn,showTraj,vol,lost,night:nightT,LIT,seq,autoA,autoW,play:seqPlay,pieces:pieces.map(b=>{const o=origin(b);return{t:b.kind,x:o.x,y:o.y,a:b.angle,ch:b.ch,light:b.light,anch:!!b.anch,spd:b.spd}})}}
 function save(){}
 function start(d){size();syncUI();
   if(d&&d.kit&&KITS[d.kit]){P=d.P??P;pumpOn=d.pumpOn??true;showTraj=d.showTraj??true;vol=d.vol??VOL0;lost=d.lost??0;night=nightT=d.night??0;Object.assign(LIT,d.LIT||{});if(d.seq&&Array.isArray(d.seq.steps))seq=d.seq;autoA=!!d.autoA;setKit(d.kit,false);(d.pieces||[]).forEach(p=>{if(!T[p.t])return;const b=build(p.t,p.x,p.y,p.a);if(p.ch)b.ch=p.ch;if(p.light)b.light=p.light;if(p.spd!=null&&b.spd!=null)b.spd=p.spd;if(p.anch)anchor(b,true)});syncUI()}
