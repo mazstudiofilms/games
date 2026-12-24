@@ -7,162 +7,245 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#123a5a;--deep:#0c2940;--stone:light-dark(#efe4cf,#22313d);--ink:light-dark(#1d2a33,#eef2f5);--soft:light-dark(#5a666e,#a9b7c1);--water:#5fb4dc;--gold:#f2b134;--btn:light-dark(#fff,#18242e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ColorBrewer PuBu (5 classes) + one warm accent from YlOrBr */
+:root{color-scheme:light;--c1:#f1eef6;--c2:#bdc9e1;--c3:#74a9cf;--c4:#2b8cbe;--c5:#045a8d;--acc:#fe9929;--accD:#cc6a0e;--danger:#c2361c;
+ --ink:#0b2233;--soft:#4d6275;--line:#d9dfeb;--page:#062236;--panel:#f1eef6;--card:#fff;--r:14px;--sh:0 1px 2px #0b223314,0 8px 24px #0b22331a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#1d557f,var(--bg) 55%,var(--deep));color:#eef4f8;font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
-header{max-width:1100px;margin:0 auto;padding:20px 16px 8px;display:flex;align-items:end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
-h1{font:400 clamp(32px,5.5vw,48px)/1.05 Marcellus,serif;margin:0}
-.sub{margin:4px 0 0;color:#cfe3ef;font-size:15px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}
-.tabs button{background:#0c2940;color:#eef4f8;border-color:#ffffff30}
-.tabs button[aria-pressed=true]{background:var(--gold);color:#1d2a33;border-color:var(--gold)}
-main{max-width:1100px;margin:0 auto;padding:6px 16px 40px}
-.frame{background:var(--stone);color:var(--ink);border-radius:18px;padding:10px;box-shadow:0 20px 50px #0007}
-canvas#cv{display:block;width:100%;aspect-ratio:1000/640;border-radius:10px;touch-action:none;background:#0c2940;cursor:grab}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0b4a72,var(--page) 70%);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-weight:600;margin:0}
+.top{max-width:1380px;margin:0 auto;padding:18px 20px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:14px 24px;align-items:center}
+.brand h1{font:400 32px/1.05 Marcellus,serif;color:#fff;letter-spacing:.2px}
+.brand p{margin:2px 0 0;color:var(--c2);font-size:13.5px}
+.kits{justify-self:center;display:flex;gap:4px;padding:4px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff1f}
+.kits button{border:0;background:transparent;color:var(--c2);min-height:44px;padding:6px 16px;border-radius:9px;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;font-size:14px}
+.kits button small{font-weight:400;font-size:11.5px;opacity:.8}
+.kits button:hover{background:#ffffff14;color:#fff}
+.kits button[aria-pressed=true]{background:var(--c1);color:var(--c5);box-shadow:0 1px 3px #0005}
+.proj{display:flex;gap:8px;align-items:center}
+.proj select{min-width:220px;background:#ffffff14;color:#fff;border-color:#ffffff30}
+.proj select option,.proj select optgroup{color:var(--ink);background:#fff}
+button,select{font:600 14px Inter,sans-serif;min-height:40px;border-radius:10px;border:1px solid var(--c2);background:var(--card);color:var(--ink);cursor:pointer;padding:7px 13px;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:var(--c3)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible+span,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.primary{background:var(--c4);border-color:var(--c4);color:#fff}.primary:hover{background:var(--c5);border-color:var(--c5)}
+.ghost{background:transparent}.danger{color:var(--danger)}.danger:hover{border-color:var(--danger)}
+.savebox[hidden]{display:none}
+.savebox{max-width:1380px;margin:0 auto 12px;padding:0 20px}
+.savebox .in{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.savebox label{display:flex;align-items:center;gap:10px;flex:1 1 320px;font-weight:600}
+#saveName{font:500 15px Inter,sans-serif;min-height:42px;border-radius:10px;border:1px solid var(--c2);padding:6px 12px;flex:1 1 180px;color:var(--ink);background:#fff}
+#saveList{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;align-items:center;font-size:13px;color:var(--soft)}
+#saveList button{min-height:32px;padding:3px 10px;font-size:12.5px;font-weight:500}
+.layout{max-width:1380px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"stage side" "parts side" "more more";gap:16px;align-items:start}
+.panel{background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.panel>h2,.ph h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.stage{grid-area:stage;padding:10px}.side{grid-area:side;display:grid;gap:16px;position:sticky;top:12px}.parts{grid-area:parts}.more{grid-area:more}
+canvas#cv{display:block;width:100%;aspect-ratio:1000/640;border-radius:10px;touch-action:none;background:var(--c5);cursor:grab}
 canvas#cv.grab{cursor:grabbing}
-button,select{font:600 15px Inter,sans-serif;min-height:44px;border-radius:10px;border:2px solid #0002;background:var(--btn);color:var(--ink);cursor:pointer;padding:8px 12px}
-button:hover{border-color:var(--water)}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 2px 6px}
-#saveBox[hidden]{display:none}#saveBox{background:#0c2940;color:#eef4f8;border-radius:12px;padding:10px 12px}#saveBox label{display:flex;align-items:center;gap:8px;flex:1 1 260px;font-weight:600}
-#saveName{font:500 15px Inter,sans-serif;min-height:44px;border-radius:10px;border:2px solid #0002;padding:6px 10px;flex:1 1 160px}#saveList{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;align-items:center;font-size:14px}#saveList button{min-height:36px;padding:4px 10px;font-size:13px}
-.bar .grow{flex:1 1 220px;display:flex;align-items:center;gap:10px;font-size:15px}
-.bar input[type=range]{flex:1;accent-color:var(--water);min-height:44px}
-.bar label.chk{display:flex;align-items:center;gap:6px;font-size:15px;min-height:44px}
-.bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--water)}
-#rotL,#rotR{font-size:22px;line-height:1;min-width:48px}
-#pump[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#06263a}
-.pal{display:flex;flex-wrap:wrap;gap:8px;padding:6px 2px 4px}
-.pal h3{flex:0 0 100%;margin:6px 2px 0;font:400 18px/1.2 Marcellus,serif}
-.pal button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:86px;padding:6px 4px;font-size:12.5px;line-height:1.2;touch-action:none;cursor:grab}
-.pal canvas{width:60px;height:60px;pointer-events:none}
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
-.card{background:var(--stone);color:var(--ink);border-radius:16px;padding:16px 18px}
-.card h2{font:400 24px/1.15 Marcellus,serif;margin:0 0 10px}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-bottom:12px}
-.stats div{border-top:2px solid #0001;padding-top:4px}
-.stats b{display:block;font:600 22px/1.2 Inter,sans-serif;color:light-dark(#1b5e8c,#8fd0f0)}
-.stats span{font-size:13px;color:var(--soft)}
-.card p{margin:0 0 10px;max-width:66ch}
-.card .f{font-size:15px}
-.card ul{margin:0 0 10px;padding-left:20px}
-.card a{color:light-dark(#1b5e8c,#8fd0f0);font-weight:600}
-.hint{color:#cfe3ef;font-size:14px;margin:12px 2px 0}
-.studio{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
-.wide{grid-column:1/-1}
-.ctl{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:15px;flex-wrap:wrap}
-.ctl span{flex:0 0 140px}
-.ctl input[type=range]{flex:1 1 140px;accent-color:var(--water);min-height:40px}
-.ctl b{min-width:70px}
-input[type=color]{width:44px;height:36px;border:2px solid #0002;border-radius:8px;padding:2px;background:var(--btn);cursor:pointer}
-input[type=number]{font:600 16px Inter,sans-serif;width:78px;min-height:40px;border-radius:8px;border:2px solid #0002;background:var(--btn);color:var(--ink);padding:4px 6px}
-select{min-height:44px}
-.sw{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid #0002}
-.card .chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
-.card .chk input{width:20px;height:20px;accent-color:var(--water)}
-.card .bar{margin:10px 0}
-.tl{position:relative;display:flex;height:90px;border-radius:10px;overflow:hidden;background:light-dark(#fff,#0f1a22);margin-bottom:10px}
-.tl .st{position:relative;border-right:2px solid var(--stone);padding:6px 4px 20px;min-width:22px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 6px 4px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp+.grp{padding-left:18px;border-left:1px solid var(--line)}
+.grp.end{margin-left:auto;border:0;padding:0}
+.gl{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--soft);font-weight:600;margin-right:2px}
+.slider{display:flex;align-items:center;gap:8px;font-size:14px}
+.slider input{width:150px;accent-color:var(--c4)}
+.slider output{font-variant-numeric:tabular-nums;font-weight:600;min-width:62px}
+/* switches: one visual for every on/off control */
+.tog{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;min-height:40px;cursor:pointer;user-select:none}
+button.tog{padding:7px 6px;border-color:transparent;background:transparent}button.tog:hover{border-color:transparent;background:#0b22330d}
+button.tog::before,label.tog span::before{content:"";flex:none;width:30px;height:18px;border-radius:9px;background:radial-gradient(circle 6px at 9px 50%,#fff 96%,#0000) ,var(--c2);transition:background .15s}
+button.tog[aria-pressed=true]::before,label.tog input:checked+span::before{background:radial-gradient(circle 6px at 21px 50%,#fff 96%,#0000),var(--c4)}
+label.tog{position:relative}label.tog input{position:absolute;opacity:0;width:1px;height:1px}
+label.tog span{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:2px 2px}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--c2);border-radius:10px;align-items:center}
+.seg button{border:0;background:transparent;min-height:34px;padding:4px 12px;border-radius:8px;color:var(--ink)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:#fff;box-shadow:0 1px 2px #0b223333;color:var(--c5)}
+.seg button[data-ch=A][aria-pressed=true]{background:var(--c4);color:#fff}.seg button[data-ch=B][aria-pressed=true]{background:var(--acc);color:#3a1d00}
+/* inspector */
+.selname{font:400 22px/1.15 Marcellus,serif;margin:0}
+.meta{margin:2px 0 10px;color:var(--soft);font-size:13.5px}
+.selbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.selbar[hidden]{display:none}
+#rotL,#rotR{font-size:22px;line-height:1;min-width:44px;padding:4px}
+#anc[aria-pressed=true]{background:var(--c4);border-color:var(--c4);color:#fff}
+.empty{color:var(--soft);font-size:14px}.empty b{color:var(--ink)}
+.ctl{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.ctl input[type=range]{width:100%;accent-color:var(--c4)}
+.ctl b,.ctl output{font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+.field{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.field>span:first-child{width:110px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.stats div{border-top:1px solid var(--c2);padding-top:6px}
+.stats b{display:block;font:600 19px/1.2 Inter,sans-serif;color:var(--c5);font-variant-numeric:tabular-nums}
+.stats span{font-size:12px;color:var(--soft);line-height:1.3;display:block}
+/* parts */
+.ph{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px}.ph h2{margin:0}
+.ph .tog{margin-left:auto;font-weight:500}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.pal button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;font-size:12px;font-weight:500;line-height:1.2;touch-action:none;cursor:grab;background:#fff;border-color:var(--line);border-radius:12px;min-height:96px}
+.pal button:hover{border-color:var(--c3);box-shadow:0 2px 8px #0b22331a}
+.pal canvas{width:56px;height:56px;pointer-events:none}
+.tip{margin:10px 2px 0;font-size:12.5px;color:var(--soft)}
+/* bottom tabs */
+.tabs2{display:flex;gap:2px;border-bottom:1px solid var(--c2);margin:-2px -2px 14px;flex-wrap:wrap}
+.tabs2 button{border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--soft);min-height:42px;padding:8px 14px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs2 button:hover{color:var(--ink)}
+.tabs2 button[aria-selected=true]{color:var(--c5);border-bottom-color:var(--c4)}
+.tabp[hidden]{display:none}
+.tabp p,.tabp li{max-width:75ch}.tabp .f{font-size:14.5px}
+.tabp h2{font:400 24px/1.15 Marcellus,serif;margin:0 0 8px}
+.tabp a{color:var(--c4);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 28px}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px}
+input[type=color]{width:40px;height:32px;border:1px solid var(--c2);border-radius:8px;padding:2px;background:#fff;cursor:pointer}
+input[type=number]{font:600 15px Inter,sans-serif;width:72px;min-height:36px;border-radius:8px;border:1px solid var(--c2);background:#fff;color:var(--ink);padding:4px 6px;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid #0002}
+/* sequencer */
+.seqtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.seqtop output{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);font-size:13.5px}
+.tl{position:relative;display:flex;height:84px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line);margin-bottom:10px}
+.tl .st{position:relative;border-right:1px solid var(--line);padding:6px 4px 20px;min-width:22px}
 .tl .tr{display:flex;align-items:flex-end;gap:3px;height:100%}
 .tl .tr i{flex:1;border-radius:3px 3px 0 0;min-height:3px;box-shadow:inset 0 0 0 1px #0002}
-.tl small{position:absolute;left:5px;bottom:3px;font-size:12px;color:var(--soft);white-space:nowrap}
-.ph{position:absolute;top:0;bottom:0;width:3px;background:var(--gold);left:0;z-index:2;box-shadow:0 0 8px var(--gold)}
-.row,.stepsHead{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 112px 48px;gap:8px;align-items:center}
-.row{padding:6px 4px;border-top:1px solid #0001;border-radius:8px}
-.row.on{background:light-dark(#fff3cf,#2b3a46)}
+.tl small{position:absolute;left:5px;bottom:3px;font-size:11.5px;color:var(--soft);white-space:nowrap}
+.ph2{position:absolute;top:0;bottom:0;width:3px;background:var(--acc);left:0;z-index:2}
+.row,.stepsHead{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1fr) 112px 44px;gap:8px;align-items:center}
+.row{padding:5px 4px;border-top:1px solid var(--line);border-radius:8px}
+.row.on{background:#fff}
 .row .pair{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.stepsHead{font-size:13px;color:var(--soft);padding:0 4px}
-@media(max-width:640px){.row,.stepsHead{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.stepsHead span:nth-child(n+4){display:none}.row .dur{grid-column:2}.row .rm{grid-column:3;justify-self:start}}
-.seg{display:inline-flex;gap:4px;align-items:center;font-size:15px}
-.seg button{min-width:44px}
-.seg button[aria-pressed=true],#dn[aria-pressed=true],#anc[aria-pressed=true]{background:var(--water);border-color:var(--water);color:#06263a}
-.turn{display:none;margin:4px 2px 10px;padding:10px 14px;border-radius:12px;background:#ffffff18;font-size:15px}
+.row .rm{min-height:34px;padding:2px 8px}
+.stepsHead{font-size:12px;color:var(--soft);padding:0 4px 4px;font-weight:600}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.chA{background:var(--c4)}.chB{background:var(--acc)}
+.help{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;max-width:760px;margin:0}
+.help dt{font-weight:600}.help dd{margin:0;color:var(--soft)}
+kbd{background:#fff;border:1px solid var(--c2);border-bottom-width:2px;border-radius:5px;padding:0 6px;font:600 12px Inter,sans-serif}
+.turn{display:none;margin:0 0 8px;padding:10px 14px;border-radius:10px;background:var(--c2);font-size:14px}
 @media(orientation:portrait) and (max-width:600px){.turn{display:block}}
+@media(max-width:1100px){.top{grid-template-columns:1fr auto}.kits{grid-column:1/-1;justify-self:stretch;order:3}.kits button{flex:1}
+ .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "parts" "side" "more"}.side{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr);padding:12px 10px 10px}.kits button{padding:6px 8px;align-items:center}.kits button small{display:none}.layout>*{min-width:0}.tabs2{flex-wrap:nowrap;overflow-x:auto}.tabs2 button{flex:none}.side{grid-template-columns:minmax(0,1fr)}.brand h1{font-size:26px}.proj{flex-wrap:wrap}.proj select{flex:1;min-width:0}
+ .layout,.savebox{padding:0 10px 30px}.grp+.grp{border:0;padding-left:0}.slider input{width:120px}
+ .pal{display:flex;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:6px}.pal button{flex:0 0 84px}
+ .row,.stepsHead{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr)}.stepsHead span:nth-child(n+4){display:none}.row .dur{grid-column:2}.row .rm{grid-column:3;justify-self:start}}
 @media(pointer:coarse){.pal button{touch-action:pan-x}}
-@media(max-width:700px),(max-height:520px){.pal{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:10px;scrollbar-width:thin}.pal h3{flex:0 0 auto;writing-mode:vertical-rl;transform:rotate(180deg);font-size:14px;margin:0 2px;align-self:center}.pal button{width:78px}.bar{gap:6px}.bar button,.bar select{font-size:14px;padding:6px 10px}}
-@media(orientation:landscape) and (max-height:520px){header{padding:6px 12px 4px;align-items:center}h1{font-size:22px}.sub{display:none}.tabs button{min-height:38px;padding:4px 10px;font-size:13px}main{padding:4px 8px 30px}.frame{padding:6px;border-radius:12px}canvas#cv{width:min(100%,calc((100svh - 66px)*1000/640));margin:0 auto}}
-kbd{background:#ffffff22;border-radius:4px;padding:0 5px;font:inherit}
+@media(orientation:landscape) and (max-height:520px){.top{padding:6px 12px}.brand p{display:none}.brand h1{font-size:20px}.kits button{min-height:36px;padding:3px 10px}.kits button small{display:none}
+ .stage{padding:6px}canvas#cv{width:min(100%,calc((100svh - 30px)*1000/640));margin:0 auto}}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Zbuduj fontannę</h1><p class="sub">Układaj, stawiaj, puszczaj wodę. Fizyka jak w prawdziwym świecie.</p></div>
-  <div class="tabs" role="group" aria-label="Zestaw">
-    <button id="k-bethesda" aria-pressed="true">Bethesda · Nowy Jork</button>
-    <button id="k-trevi" aria-pressed="false">Trevi · Rzym</button>
-    <button id="k-plac" aria-pressed="false">Własna fontanna · wszystkie elementy</button>
+<header class="top">
+  <div class="brand"><h1>Zbuduj fontannę</h1><p>Buduj fontanny z prawdziwą fizyką wody</p></div>
+  <nav class="kits" role="group" aria-label="Zestaw elementów">
+    <button id="k-bethesda" aria-pressed="true">Bethesda<small>Nowy Jork</small></button>
+    <button id="k-trevi" aria-pressed="false">Trevi<small>Rzym</small></button>
+    <button id="k-plac" aria-pressed="false">Własna<small>wszystkie elementy</small></button>
+  </nav>
+  <div class="proj">
+    <select id="exSel" aria-label="Wczytaj gotową fontannę"></select>
+    <button id="saveBtn" class="primary">Zapisz</button>
   </div>
 </header>
-<main>
-  <p class="turn">Obróć telefon poziomo, wtedy scena będzie większa.</p>
-  <div class="frame">
+<div class="savebox" id="saveBox" hidden><div class="in">
+  <label>Nazwa fontanny <input id="saveName" type="text" maxlength="40" placeholder="np. Moja wielka fontanna"></label>
+  <button id="saveOk" class="primary">Zapisz</button><button id="saveNo" class="ghost">Anuluj</button>
+  <div id="saveList"></div>
+</div></div>
+<main class="layout">
+  <section class="panel stage" aria-label="Scena">
+    <p class="turn">Obróć telefon poziomo, wtedy scena będzie większa.</p>
     <canvas id="cv" aria-label="Scena budowy fontanny"></canvas>
-    <div class="bar">
-      <button id="pump" aria-pressed="true">Pompa: wł.</button>
-      <div class="grow"><span>Ciśnienie</span><input id="pres" type="range" min="0.05" max="0.8" step="0.01" value="0.3" aria-label="Ciśnienie pompy w barach"><b id="presv">0,30 bar</b></div>
-      <label class="chk"><input id="traj" type="checkbox" checked> Tor lotu</label>
-      <button id="anc" aria-pressed="false">Zamocuj</button>
-      <label class="chk"><input id="autoA" type="checkbox"> Mocuj po upuszczeniu</label>
-      <button id="dn" aria-pressed="false">Noc</button>
-      <button id="snd" aria-pressed="true">🔊 Dźwięk: ON</button>
-      <button id="rotL" aria-label="Obróć w lewo">⟲</button>
-      <button id="rotR" aria-label="Obróć w prawo">⟳</button>
-      <button id="del">Usuń</button>
-      <button id="coin" hidden>Rzuć monetę</button>
-      <select id="exSel" aria-label="Gotowe fontanny"></select>
-      <button id="saveBtn">💾 Zapisz</button>
-      <button id="clr">Wyczyść</button>
-      <button id="fill">Dolej wody</button>
-      <label class="chk"><input id="autoW" type="checkbox" checked> Auto-dolewanie</label>
-    </div>
-    <div class="bar" id="saveBox" hidden>
-      <label>Nazwa fontanny <input id="saveName" type="text" maxlength="40" placeholder="np. Moja wielka fontanna"></label>
-      <button id="saveOk">Zapisz</button><button id="saveNo">Anuluj</button>
-      <div id="saveList"></div>
-    </div>
-    <div class="pal" id="pal" aria-label="Elementy"></div>
-  </div>
-  <p class="hint">Przeciągnij element z paska na scenę albo kliknij go, a spadnie z góry. Na gładziku Maca wciśnij i przytrzymaj, przesuń palcem i puść. Element trzyma się kursora i nie obraca się, dopóki go trzymasz. Obracaj klawiszami <kbd>Q</kbd>/<kbd>E</kbd>, przyciskami ⟲ ⟳, gestem obrotu dwoma palcami (Safari) albo <kbd>Shift</kbd> + przewijanie. Usuwaj klawiszem <kbd>Delete</kbd>. <b>Zamocuj</b> (albo <kbd>F</kbd>) przykręca element w miejscu: stoi nieruchomo, a reszta dalej podlega fizyce. Zamocowany element nadal przesuniesz precyzyjnie myszą. Złoty krzyżyk to środek masy wybranego elementu. Na telefonie: przeciągnij palcem, a drugim palcem obok obracaj element. Pasek z elementami przewijasz w bok.</p>
-  <section class="studio">
-    <div class="card" id="insp"><h2>Wybrany element</h2><div id="inspB"></div></div>
-    <div class="card">
-      <h2>Oświetlenie</h2>
-      <div class="ctl"><span>Pora dnia</span><input id="night" type="range" min="0" max="1" step="0.01" value="0" aria-label="Pora dnia"><b id="nightv">dzień</b></div>
-      <label class="chk"><input id="fac" type="checkbox" checked> Iluminacja architektury</label>
-      <div class="ctl"><span>Temperatura barwowa</span><input id="temp" type="range" min="2200" max="6500" step="100" value="3000" aria-label="Temperatura barwowa"><b id="tempv">3000 K</b><i class="sw" id="tempsw"></i></div>
-      <div class="ctl"><span>Natężenie</span><input id="facI" type="range" min="0" max="1.5" step="0.05" value="0.9" aria-label="Natężenie iluminacji"><b id="facIv">90%</b></div>
-      <label class="chk"><input id="pool" type="checkbox" checked> Podświetlenie basenu</label>
-      <div class="ctl"><span>Kolor basenu</span><input id="poolC" type="color" value="#2fb8ff" aria-label="Kolor podświetlenia basenu"></div>
-      <label class="chk"><input id="lampsOn" type="checkbox" checked> Latarnie i okna</label>
-      <p class="f">Reflektory i lampy kuliste są w pasku elementów, w grupie Oświetlenie. Kolor, natężenie, kąt wiązki i kanał ustawisz w karcie Wybrany element. Światło naprawdę oświetla kamień i wodę, a strumienie świecą kolorem reflektora, przez który przelatują.</p>
-    </div>
-    <div class="card wide">
-      <h2>Sekwencer wody i światła</h2>
-      <div class="tl" id="tl"></div>
-      <div class="stepsHead"><span>Krok</span><span>Kanał A: ciśnienie i kolor</span><span>Kanał B: ciśnienie i kolor</span><span>Czas</span><span></span></div>
-      <div id="steps"></div>
-      <div class="bar">
-        <button id="play">Odtwórz</button>
-        <button id="addStep">Dodaj krok</button>
-        <select id="preset" aria-label="Gotowe programy"></select>
-        <label class="chk"><input id="loop" type="checkbox" checked> Zapętl</label>
-        <label class="chk"><input id="smooth" type="checkbox" checked> Płynne przejścia</label>
-        <label class="chk"><input id="seqL" type="checkbox" checked> Światła w sekwencji</label>
-        <b id="seqInfo"></b>
+    <div class="toolbar" role="toolbar" aria-label="Sterowanie sceną">
+      <div class="grp"><span class="gl">Woda</span>
+        <button id="pump" class="tog" aria-pressed="true">Pompa</button>
+        <div class="slider"><label for="pres">Ciśnienie</label><input id="pres" type="range" min="0.05" max="0.8" step="0.01" value="0.3"><output id="presv" for="pres">0,30 bar</output></div>
+        <label class="tog"><input id="autoW" type="checkbox" checked><span>Auto-dolewanie</span></label>
+        <button id="fill" class="ghost">Dolej</button>
       </div>
-      <p class="f">Każda dysza i każdy reflektor należy do kanału A albo B. Zmienisz to w karcie Wybrany element. Podczas odtwarzania program steruje ciśnieniem pompy (0 bar to wyłączony strumień) i kolorem świateł w obu kanałach, jak sterownik pokazu fontann. Kolor czarny gasi światło.</p>
+      <div class="grp"><span class="gl">Widok</span>
+        <button id="dn" class="tog" aria-pressed="false">Noc</button>
+        <label class="tog"><input id="traj" type="checkbox" checked><span>Tor lotu</span></label>
+        <button id="snd" class="tog" aria-pressed="true">Dźwięk</button>
+      </div>
+      <div class="grp end">
+        <button id="coin" hidden>Rzuć monetę</button>
+        <button id="clr" class="ghost danger">Wyczyść scenę</button>
+      </div>
     </div>
   </section>
-  <section class="info">
-    <div class="card">
-      <h2>Fizyka na żywo</h2>
-      <div class="stats" id="stats"></div>
+  <aside class="side">
+    <section class="panel" id="insp" aria-live="polite">
+      <h2>Wybrany element</h2>
+      <div class="selbar" id="selbar" hidden>
+        <button id="anc" aria-pressed="false">Zamocuj</button>
+        <button id="rotL" aria-label="Obróć w lewo" title="Obróć w lewo (Q)">⟲</button>
+        <button id="rotR" aria-label="Obróć w prawo" title="Obróć w prawo (E)">⟳</button>
+        <button id="del" class="danger">Usuń</button>
+      </div>
+      <div id="inspB"></div>
+    </section>
+    <section class="panel"><h2>Pomiary</h2><div class="stats" id="stats"></div></section>
+  </aside>
+  <section class="panel parts" aria-label="Elementy">
+    <div class="ph"><h2>Elementy</h2><div class="seg" id="palTabs" role="tablist" aria-label="Rodzaj elementów"></div>
+      <label class="tog"><input id="autoA" type="checkbox"><span>Mocuj po upuszczeniu</span></label></div>
+    <div class="pal" id="pal"></div>
+    <p class="tip">Przeciągnij element na scenę albo kliknij go, a spadnie z góry.</p>
+  </section>
+  <section class="panel more">
+    <div class="tabs2" role="tablist" aria-label="Więcej">
+      <button role="tab" data-tab="seq" aria-selected="true">Sekwencer</button>
+      <button role="tab" data-tab="light" aria-selected="false">Oświetlenie</button>
+      <button role="tab" data-tab="phys" aria-selected="false">Jak to działa</button>
+      <button role="tab" data-tab="about" aria-selected="false" id="aboutTab">O fontannie</button>
+      <button role="tab" data-tab="help" aria-selected="false">Sterowanie</button>
+    </div>
+    <div class="tabp" data-p="seq" role="tabpanel">
+      <div class="seqtop">
+        <button id="play" class="primary">Odtwórz</button>
+        <select id="preset" aria-label="Gotowe programy"></select>
+        <button id="addStep" class="ghost">+ Dodaj krok</button>
+        <label class="tog"><input id="loop" type="checkbox" checked><span>Zapętl</span></label>
+        <label class="tog"><input id="smooth" type="checkbox" checked><span>Płynnie</span></label>
+        <label class="tog"><input id="seqL" type="checkbox" checked><span>Steruj światłami</span></label>
+        <output id="seqInfo"></output>
+      </div>
+      <div class="tl" id="tl"></div>
+      <div class="stepsHead"><span>Krok</span><span><i class="chip chA"></i>Kanał A: ciśnienie, kolor</span><span><i class="chip chB"></i>Kanał B: ciśnienie, kolor</span><span>Czas</span><span></span></div>
+      <div id="steps"></div>
+      <p class="tip">Każda dysza i reflektor należy do kanału A albo B (zmienisz to w panelu Wybrany element). Program steruje ciśnieniem i kolorem świateł w obu kanałach. 0 bar wyłącza strumień, czarny kolor gasi światło.</p>
+    </div>
+    <div class="tabp" data-p="light" role="tabpanel" hidden>
+      <div class="cols">
+        <div>
+          <div class="ctl"><span>Pora dnia</span><input id="night" type="range" min="0" max="1" step="0.01" value="0" aria-label="Pora dnia"><b id="nightv">dzień</b></div>
+          <label class="tog"><input id="fac" type="checkbox" checked><span>Iluminacja architektury</span></label>
+          <div class="ctl"><span>Barwa światła</span><input id="temp" type="range" min="2200" max="6500" step="100" value="3000" aria-label="Temperatura barwowa"><b style="display:flex;gap:6px;align-items:center"><span id="tempv">3000 K</span><i class="sw" id="tempsw"></i></b></div>
+          <div class="ctl"><span>Natężenie</span><input id="facI" type="range" min="0" max="1.5" step="0.05" value="0.9" aria-label="Natężenie iluminacji"><b id="facIv">90%</b></div>
+        </div>
+        <div>
+          <label class="tog"><input id="pool" type="checkbox" checked><span>Podświetlenie basenu</span></label>
+          <div class="field"><span>Kolor basenu</span><input id="poolC" type="color" value="#2fb8ff" aria-label="Kolor podświetlenia basenu"></div>
+          <label class="tog"><input id="lampsOn" type="checkbox" checked><span>Latarnie i okna</span></label>
+          <p class="tip">Reflektory i lampy kuliste znajdziesz w Elementach, w zakładce Światła.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tabp" data-p="phys" role="tabpanel" hidden>
       <p class="f">Woda wylatuje z dyszy z prędkością <b>v = √(2Δp/ρ)</b> (prawo Bernoulliego). Strumień pionowy wznosi się na <b>h = v²/2g</b>, a pod kątem θ doleci na odległość <b>R = v²·sin2θ/g</b>. Złota linia to tor bez oporu powietrza.</p>
       <p class="f">Elementy mają prawdziwe gęstości: marmur 2700 kg/m³, trawertyn 2500, brąz 8800 (posągi są puste w środku), woda 1000. Wszystko w basenie dostaje siłę wyporu Archimedesa: kaczuszka pływa, moneta tonie. Pełna misa waży więcej, więc krzywa wieża może się przewrócić.</p>
       <p class="f"><b>Wieża ciśnień</b> działa bez pompy: woda wypływa z prędkością <b>v = √(2gh)</b> (prawo Torricellego), a ciśnienie na dnie to <b>p = ρgh</b>. Im wyższy słup wody, tym dalej sięga strumień. Tak miasta od XIX wieku utrzymują ciśnienie w kranach. <b>Akwedukt</b> niesie wodę korytem na łukach, jak rzymskie Aqua Virgo. <b>Koło wodne</b> obraca się, bo krople przekazują łopatkom swój pęd. <b>Kliny łuku</b> trzymają się nawzajem tylko dzięki ściskaniu, jak w prawdziwym łuku. Belka z drewna dębowego pływa, a kamienny blok tonie. <b>Kubeł przechylny</b> ma oś nisko i ciężarek na dole: pusty stoi prosto, ale gdy nalejesz wody, środek ciężkości wędruje nad oś i kubeł się przewraca, wylewa wodę i wraca. <b>Huśtawka z kubkami</b> przechyla się na stronę z większą ilością wody. <b>Kratownica</b> jest sztywna, bo zbudowana jest z trójkątów, a trójkąta nie da się zgnieść bez złamania pręta. Stalowy <b>dźwigar</b> ma kształt litery I: najwięcej stali jest na górze i na dole, tam gdzie belka najmocniej się ściska i rozciąga.</p>
     </div>
-    <div class="card" id="about"></div>
+    <div class="tabp" data-p="about" role="tabpanel" hidden id="about"></div>
+    <div class="tabp" data-p="help" role="tabpanel" hidden>
+      <dl class="help">
+        <dt>Dodaj</dt><dd>Przeciągnij element z Elementów na scenę albo go kliknij.</dd>
+        <dt>Przesuń</dt><dd>Złap element myszą lub palcem. Na gładziku: wciśnij, przytrzymaj i przesuń.</dd>
+        <dt>Obróć</dt><dd><kbd>Q</kbd> / <kbd>E</kbd>, przyciski ⟲ ⟳, <kbd>Shift</kbd> + kółko, albo dwa palce na telefonie.</dd>
+        <dt>Zamocuj</dt><dd><kbd>F</kbd> albo przycisk Zamocuj: element stoi w miejscu, reszta podlega fizyce.</dd>
+        <dt>Usuń</dt><dd><kbd>Delete</kbd> albo przycisk Usuń.</dd>
+        <dt>Zapisz</dt><dd>Przycisk Zapisz u góry. Zapisane fontanny są w menu, w grupie Moje fontanny.</dd>
+      </dl>
+    </div>
   </section>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
@@ -437,10 +520,7 @@ const KITS={
 
 const ALLP=[...new Set([...KITS.bethesda.pieces,...KITS.trevi.pieces])];
 KITS.plac={title:'Własna fontanna',place:'Twój plac',pieces:[...ALLP,'flisak','frog'],back:['#b4b8b6','#7f8a8c'],wall:['#dcd6ca','#a9a194'],water:['rgba(110,195,225,.5)','rgba(25,105,135,.85)'],ex:[],
-  about:`<h2>Własna fontanna</h2><p class="f"><b>Twój plac, Twoje zasady.</b> Tu masz wszystkie elementy naraz: misy i anioła z Bethesdy, skały, Okeanosa i trytony z Trevi, dysze posadzkowe, inżynierię i światła.</p><ul class="f">
-  <li>Zacznij od pustego placu albo wybierz gotową fontannę z menu i ją przerób.</li>
-  <li>Najpierw ustaw ciężkie elementy na dole i je zamocuj, potem buduj w górę.</li>
-  <li>Strumień leci po paraboli: dwa razy większe ciśnienie daje mniej więcej dwa razy wyższy strumień.</li></ul>`};
+  about:''};
 KITS.plac.ups=[100,250,400,600,750,900];KITS.plac.wins=[[70,250,14,18],[100,250,14,18],[70,285,14,18],[150,215,12,16],[178,215,12,16],[300,240,14,18],[330,240,14,18],[300,275,14,18],[640,230,14,18],[670,230,14,18],[640,265,14,18],[790,205,12,16],[820,205,12,16],[790,240,12,16],[880,255,14,18],[910,255,14,18]];KITS.plac.sky=200;KITS.plac.moon=[160,80,18];
 KITS.bethesda.ups=[85,225,365,505,645,785,925];KITS.bethesda.wins=Array.from({length:7},(_,i)=>[48+i*140,435,74,165]);KITS.bethesda.sky=240;KITS.bethesda.moon=[820,90,22];
 KITS.trevi.ups=[17,107,197,277,330,410,500,590,670,717,797,877,967];KITS.trevi.wins=[40,130,215,735,820,905].flatMap(x=>[[x,210,40,80],[x,330,40,80]]);KITS.trevi.sky=58;KITS.trevi.moon=[905,30,14];
@@ -806,7 +886,7 @@ function render(){
   for(const x of[40,940]){ctx.fillStyle=lg(ctx,x,0,x+20,0,K.wall);ctx.fillRect(x,RIM,20,G-RIM);ctx.fillStyle=K.wall[0];ctx.fillRect(x-8,RIM-10,36,12);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(x-8,RIM-10,36,2)}
   ctx.fillStyle=K.wall[1];ctx.fillRect(IN0,G-4,IN1-IN0,4);
   const Ls=renderLight();if(Ls)bloom(Ls);
-  if(showTraj){ctx.setLineDash([3,6]);ctx.lineWidth=2;ctx.strokeStyle='rgba(242,177,52,.95)';ctx.font='600 13px Inter,sans-serif';
+  if(showTraj){ctx.setLineDash([3,6]);ctx.lineWidth=2;ctx.strokeStyle='rgba(254,153,41,.95)';ctx.font='600 13px Inter,sans-serif';
     for(const b of pieces){if(!T[b.kind].emit)continue;const v=vOut(b.ch);if(v<.3)continue;const e=emitInfo(b),vx=e.dx*v*PPM,vy=e.dy*v*PPM,a=g*PPM;ctx.beginPath();ctx.moveTo(e.p.x,e.p.y);let top=null;
       for(let t=.02;t<4;t+=.02){const x=e.p.x+vx*t,y=e.p.y+vy*t+.5*a*t*t;ctx.lineTo(x,y);if(vy<0&&!top&&vy+a*t>=0)top={x,y};if(y>G||x<0||x>W)break}ctx.stroke();
       if(top){ctx.setLineDash([]);ctx.fillStyle='rgba(12,41,64,.8)';const s=`${((e.p.y-top.y)/PPM).toFixed(1).replace('.',',')} m`;ctx.fillRect(top.x-22,top.y-24,44,18);ctx.fillStyle='#ffe39a';ctx.textAlign='center';ctx.fillText(s,top.x,top.y-10);ctx.setLineDash([3,6])}}
@@ -879,7 +959,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 $('rotL').onclick=()=>rot(sel,-.26);$('rotR').onclick=()=>rot(sel,.26);
 $('del').onclick=()=>{if(sel){removePiece(sel);save()}};
 $('pump').onclick=()=>{pumpOn=!pumpOn;syncUI();save()};
-$('snd').onclick=()=>{SND.on=!SND.on;const b=$('snd');b.textContent=SND.on?'🔊 Dźwięk: ON':'🔇 Dźwięk: OFF';b.setAttribute('aria-pressed',SND.on);audioInit();if(SND.out)SND.out.gain.setTargetAtTime(SND.on?.9:0,SND.ctx.currentTime,.05)};
+$('snd').onclick=()=>{SND.on=!SND.on;const b=$('snd');b.setAttribute('aria-pressed',SND.on);audioInit();if(SND.out)SND.out.gain.setTargetAtTime(SND.on?.9:0,SND.ctx.currentTime,.05)};
 $('pres').oninput=e=>{P=+e.target.value;syncUI();save()};
 $('traj').onchange=e=>{showTraj=e.target.checked;save()};
 $('clr').onclick=()=>{clearAll();save()};
@@ -918,26 +998,30 @@ function example(i=0){const E=KITS[kit].exs[i];if(!E)return;const list=E[1],op=E
   const fm=Math.max(0,...list.map(e=>e[4]&&e[4].free||0));
   if(fm)setTimeout(()=>{if(tok!==exTok)return;free.forEach(b=>{if(pieces.includes(b))anchor(b,false)});toast={s:'Rusztowanie zdjęte. Łuk trzyma się sam!',t:3}},list.length*D+fm)}
 
-function syncUI(){$('pump').textContent='Pompa: '+(pumpOn?'wł.':'wył.');$('pump').setAttribute('aria-pressed',pumpOn);$('pres').value=P;$('presv').textContent=P.toFixed(2).replace('.',',')+' bar';$('traj').checked=showTraj}
-function buildPalette(){const pal=$('pal');pal.innerHTML='';
-  for(const[label,list]of[['Fontanna',KITS[kit].pieces],['Inżynieria i architektura',ENG],['Oświetlenie',LIGHTS]]){const h=document.createElement('h3');h.textContent=label;pal.append(h);
-  for(const t of list){const d=T[t],btn=document.createElement('button');btn.type='button';const ic=document.createElement('canvas');ic.width=120;ic.height=120;const c=ic.getContext('2d'),[x0,y0,x1,y1]=d.box,s=Math.min(104/(x1-x0),104/(y1-y0),3);
+function syncUI(){$('pump').setAttribute('aria-pressed',pumpOn);$('pres').value=P;$('presv').textContent=P.toFixed(2).replace('.',',')+' bar';$('traj').checked=showTraj}
+let palCat=0;
+function buildPalette(){const cats=[['Fontanna',KITS[kit].pieces],['Inżynieria',ENG],['Światła',LIGHTS]];if(palCat>=cats.length)palCat=0;
+  $('palTabs').innerHTML=cats.map((c,i)=>`<button role="tab" type="button" data-cat="${i}" aria-selected="${i===palCat}">${c[0]}</button>`).join('');
+  const pal=$('pal');pal.innerHTML='';ICQ.length=0;
+  for(const t of cats[palCat][1]){const d=T[t],btn=document.createElement('button');btn.type='button';btn.title=d.name+', '+d.mat;const ic=document.createElement('canvas');ic.width=120;ic.height=120;const c=ic.getContext('2d'),[x0,y0,x1,y1]=d.box,s=Math.min(104/(x1-x0),104/(y1-y0),3);
     c.translate(60,60);c.scale(s,s);c.translate(-(x0+x1)/2,-(y0+y1)/2);d.draw(c);if(!d.light&&!d.live){if(!ICQ.length)setTimeout(icPump,30);ICQ.push(()=>{if(!ic.isConnected)return;const sp=sprite(t);c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,120,120);c.restore();c.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h)})}const sp=document.createElement('span');sp.textContent=d.name;btn.append(ic,sp);
-    btn.addEventListener('pointerdown',e=>{e.preventDefault();pending={type:t,pid:e.pointerId}});btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=build(t,380+Math.random()*240,70);save()}});pal.append(btn)}}}
+    btn.addEventListener('pointerdown',e=>{e.preventDefault();pending={type:t,pid:e.pointerId}});btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=build(t,380+Math.random()*240,70);save()}});pal.append(btn)}}
+$('palTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;palCat=+b.dataset.cat;buildPalette()});
+document.querySelector('.tabs2').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;showTab(b.dataset.tab)});
+function showTab(t){for(const b of document.querySelectorAll('.tabs2 [data-tab]'))b.setAttribute('aria-selected',b.dataset.tab===t);for(const p of document.querySelectorAll('.tabp'))p.hidden=p.dataset.p!==t}
 function setKit(k,reset){kit=k;for(const q of Object.keys(KITS))$('k-'+q).setAttribute('aria-pressed',q===k);
-  bx.clearRect(0,0,W,H);({trevi:bgTrevi,plac:bgPlaza}[k]||bgBethesda)(bx);grainBg(k);$('coin').hidden=k!=='trevi';$('about').innerHTML=KITS[k].about;buildPalette();fillExSel();
+  bx.clearRect(0,0,W,H);({trevi:bgTrevi,plac:bgPlaza}[k]||bgBethesda)(bx);grainBg(k);$('coin').hidden=k!=='trevi';$('about').innerHTML=KITS[k].about;$('aboutTab').hidden=!KITS[k].about;if(!KITS[k].about&&$('aboutTab').getAttribute('aria-selected')==='true')showTab('seq');buildPalette();fillExSel();
   if(reset){clearAll();vol=VOL0;lost=0;coinsMsg=false;example()}}
 
 /* ---------- inspector ---------- */
 let inspFor=0;
-function insp(force){if(!force&&inspFor===sel)return;inspFor=sel;const el=$('inspB');
-  if(!sel){el.innerHTML='<p class="f">Kliknij element na scenie. Tu przykręcisz go w miejscu, przypiszesz do kanału sekwencera i ustawisz jego światło.</p>';return}
+function insp(force){if(!force&&inspFor===sel)return;inspFor=sel;const el=$('inspB');$('selbar').hidden=!sel;
+  if(!sel){el.innerHTML='<div class="empty"><p><b>Nic nie wybrano.</b> Kliknij element na scenie, żeby go zamocować, obrócić albo ustawić.</p></div>';return}
   const d=T[sel.kind],m=sel.area/PPM/PPM*.5*d.rho,ms=m>=1000?nf(m/1000)+' t':Math.round(m)+' kg',isCh=d.emit||d.light;
-  el.innerHTML=`<p class="f"><b>${d.name}</b>, ${d.mat}, ${ms}${sel.anch?'. <b>Zamocowany.</b>':''}</p>
-  <div class="bar">${sel.pin?`<span class="f">${d.name}: obraca się na własnej osi.</span>`:`<button id="ancB" aria-pressed="${!!sel.anch}">${sel.anch?'Odepnij':'Zamocuj w miejscu'}</button>`}
-  ${isCh?`<span class="seg">Kanał <button data-ch="A" aria-pressed="${sel.ch!=='B'}">A</button><button data-ch="B" aria-pressed="${sel.ch==='B'}">B</button></span>`:''}
-  ${d.swing?`<span class="seg">Ruch ${['Stop','Wolno','Szybko'].map((n,i)=>`<button data-sp="${i}" aria-pressed="${sel.spd===i}">${n}</button>`).join('')}</span>`:''}</div>
-  ${d.light?`<div class="ctl"><span>Kolor światła</span><input type="color" id="lcol" value="${sel.light.col}" aria-label="Kolor światła"></div>
+  el.innerHTML=`<p class="selname">${d.name}</p><p class="meta">${d.mat} · ${ms}${sel.anch?' · zamocowany':''}${sel.pin?' · obraca się na osi':''}</p>
+  ${isCh?`<div class="field"><span>Kanał</span><span class="seg"><button data-ch="A" aria-pressed="${sel.ch!=='B'}">A</button><button data-ch="B" aria-pressed="${sel.ch==='B'}">B</button></span></div>`:''}
+  ${d.swing?`<div class="field"><span>Ruch</span><span class="seg">${['Stop','Wolno','Szybko'].map((n,i)=>`<button data-sp="${i}" aria-pressed="${sel.spd===i}">${n}</button>`).join('')}</span></div>`:''}
+  ${d.light?`<div class="field"><span>Kolor światła</span><input type="color" id="lcol" value="${sel.light.col}" aria-label="Kolor światła"></div>
   <div class="ctl"><span>Natężenie</span><input type="range" id="lint" min="0.2" max="1.6" step="0.05" value="${sel.light.int}" aria-label="Natężenie światła"><b id="lintv">${Math.round(sel.light.int*100)}%</b></div>
   ${d.cone?`<div class="ctl"><span>Kąt wiązki</span><input type="range" id="lbeam" min="6" max="70" step="1" value="${sel.light.beam}" aria-label="Kąt wiązki"><b id="lbeamv">${sel.light.beam}°</b></div>`:''}`:''}`}
 $('inspB').addEventListener('click',e=>{const t=e.target;if(!sel)return;if(t.id==='ancB')anchor(sel,!sel.anch);else if(t.dataset.ch){sel.ch=t.dataset.ch;insp(true)}else if(t.dataset.sp!=null){sel.spd=+t.dataset.sp;insp(true)}});
@@ -953,14 +1037,14 @@ $('dn').onclick=()=>{nightT=nightT>.5?0:1};
 $('fac').onchange=e=>{LIT.fac=e.target.checked};$('pool').onchange=e=>{LIT.pool=e.target.checked};$('lampsOn').onchange=e=>{LIT.lamps=e.target.checked};
 $('temp').oninput=e=>{LIT.temp=+e.target.value;labels()};$('facI').oninput=e=>{LIT.facI=+e.target.value;labels()};$('poolC').oninput=e=>{LIT.poolC=e.target.value};
 function uiTick(){const nm=night<.15?'dzień':night<.5?'zmierzch':night<.85?'wieczór':'noc';$('nightv').textContent=nm;if(document.activeElement!==$('night'))$('night').value=night;
-  $('dn').textContent=nightT>.5?'Dzień':'Noc';$('dn').setAttribute('aria-pressed',nightT>.5);
-  $('anc').textContent=sel&&sel.anch?'Odepnij':'Zamocuj';$('anc').setAttribute('aria-pressed',!!(sel&&sel.anch));$('anc').disabled=!sel||!!sel.pin}
+  $('dn').setAttribute('aria-pressed',nightT>.5);
+  $('anc').textContent=sel&&sel.anch?'Odepnij':'Zamocuj';$('anc').setAttribute('aria-pressed',!!(sel&&sel.anch));$('anc').disabled=!sel||!!sel.pin;$('selbar').hidden=!sel}
 
 /* ---------- sequencer ---------- */
 const fmtT=x=>{x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 $('preset').innerHTML='<option value="">Gotowe programy…</option>'+Object.entries(PRESETS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 function renderTL(){const st=seq.steps;
-  $('tl').innerHTML='<div class="ph" id="ph"></div>'+st.map((x,i)=>`<div class="st" style="flex:${x.s} 1 0"><div class="tr"><i style="height:${Math.max(3,x.a/.8*100)}%;background:${x.ca}"></i><i style="height:${Math.max(3,x.b/.8*100)}%;background:${x.cb}"></i></div><small>${i+1} · ${fmtT(x.s)}</small></div>`).join('')}
+  $('tl').innerHTML='<div class="ph2" id="ph"></div>'+st.map((x,i)=>`<div class="st" style="flex:${x.s} 1 0"><div class="tr"><i style="height:${Math.max(3,x.a/.8*100)}%;background:${x.ca}"></i><i style="height:${Math.max(3,x.b/.8*100)}%;background:${x.cb}"></i></div><small>${i+1} · ${fmtT(x.s)}</small></div>`).join('')}
 function renderSeq(){renderTL();
   const num=(i,k,v,min,max,stp,lab)=>`<input type="number" min="${min}" max="${max}" step="${stp}" value="${v}" data-i="${i}" data-k="${k}" aria-label="Krok ${i+1}, ${lab}">`;
   $('steps').innerHTML=seq.steps.map((x,i)=>`<div class="row"><b>${i+1}.</b>
