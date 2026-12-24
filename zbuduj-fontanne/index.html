@@ -43,6 +43,11 @@ button:focus-visible,input:focus-visible+span,input:focus-visible,select:focus-v
 .stage{grid-area:stage;padding:10px}.side{grid-area:side;display:grid;gap:16px;position:sticky;top:12px}.parts{grid-area:parts}.more{grid-area:more}
 canvas#cv{display:block;width:100%;aspect-ratio:1000/640;border-radius:10px;touch-action:none;background:var(--c5);cursor:grab}
 canvas#cv.grab{cursor:grabbing}
+.stage:fullscreen,.stage.fs{position:fixed;inset:0;z-index:50;margin:0;border-radius:0;padding:12px;background:var(--page);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;overflow:auto}
+.stage:fullscreen canvas#cv,.stage.fs canvas#cv{margin:0 auto;flex:none}
+.stage:fullscreen .toolbar,.stage.fs .toolbar{background:var(--panel);border-radius:12px;padding:8px 14px;width:100%;max-width:1200px}
+.stage:fullscreen .turn,.stage.fs .turn{display:none}
+#fs[aria-pressed=true]{background:var(--c4);border-color:var(--c4);color:#fff}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 6px 4px}
 .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .grp+.grp{padding-left:18px;border-left:1px solid var(--line)}
@@ -168,6 +173,7 @@ kbd{background:#fff;border:1px solid var(--c2);border-bottom-width:2px;border-ra
       </div>
       <div class="grp end">
         <button id="coin" hidden>Rzuć monetę</button>
+        <button id="fs" aria-pressed="false" title="Pełny ekran (Esc zamyka)">⛶ Pełny ekran</button>
         <button id="clr" class="ghost danger">Wyczyść scenę</button>
       </div>
     </div>
@@ -938,7 +944,7 @@ let last=performance.now(),acc=0;
 function loop(ts){acc+=Math.min(ts-last,60);last=ts;while(acc>=STEP){step();acc-=STEP}render();requestAnimationFrame(loop)}
 
 /* ---------- canvas sizing ---------- */
-function size(){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+function size(){const cw=cv.clientWidth||W,dpr=Math.max(1,Math.min(3,cw*(window.devicePixelRatio||1)/W));cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
 
 /* ---------- input ---------- */
 const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,inside:e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}};
@@ -1088,7 +1094,14 @@ function start(d){size();syncUI();
   if(d&&d.kit&&KITS[d.kit]){P=d.P??P;pumpOn=d.pumpOn??true;showTraj=d.showTraj??true;vol=d.vol??VOL0;lost=d.lost??0;night=nightT=d.night??0;Object.assign(LIT,d.LIT||{});if(d.seq&&Array.isArray(d.seq.steps))seq=d.seq;autoA=!!d.autoA;setKit(d.kit,false);(d.pieces||[]).forEach(p=>{if(!T[p.t])return;const b=build(p.t,p.x,p.y,p.a);if(p.ch)b.ch=p.ch;if(p.light)b.light=p.light;if(p.spd!=null&&b.spd!=null)b.spd=p.spd;if(p.anch)anchor(b,true)});syncUI()}
   else setKit('bethesda',true);
   syncLight();renderSeq();setInterval(stats,250);stats();requestAnimationFrame(t=>{last=t;loop(t)})}
-addEventListener('resize',size);
+addEventListener('resize',()=>{fitFS();size()});
+const STG=document.querySelector('.stage'),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,isFS=()=>!!fsEl()||STG.classList.contains('fs');
+function fitFS(){if(!isFS()){cv.style.width='';return}const tb=STG.querySelector('.toolbar').offsetHeight,h=innerHeight-tb-44,w=innerWidth-24;cv.style.width=Math.max(200,Math.min(w,h*W/H))+'px'}
+function fsSync(){const on=isFS();$('fs').setAttribute('aria-pressed',on);$('fs').textContent=on?'✕ Zamknij pełny ekran':'⛶ Pełny ekran';document.body.style.overflow=STG.classList.contains('fs')?'hidden':'';fitFS();size()}
+$('fs').onclick=()=>{if(isFS()){if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else STG.classList.remove('fs');fsSync();return}
+  const rq=STG.requestFullscreen||STG.webkitRequestFullscreen;if(rq){try{const r=rq.call(STG);if(r&&r.catch)r.catch(()=>{STG.classList.add('fs');fsSync()})}catch(_){STG.classList.add('fs')}}else STG.classList.add('fs');fsSync()};
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&STG.classList.contains('fs')){STG.classList.remove('fs');fsSync()}});
 window.claude?.hot?.snapshot?.(snap);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
