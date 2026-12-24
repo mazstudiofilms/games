@@ -769,31 +769,49 @@ function cells(N,k,seed){let s=seed;const R=()=>(s=(s*16807)%2147483647)/2147483
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){let b1=1e9,b2=1e9,v=0;for(const[px,py,pv]of pts){let dx=Math.abs(x-px),dy=Math.abs(y-py);if(dx>N/2)dx=N-dx;if(dy>N/2)dy=N-dy;const d=dx*dx+dy*dy;if(d<b1){b2=b1;b1=d;v=pv}else if(d<b2)b2=d}
     id[y*N+x]=v;ed[y*N+x]=Math.sqrt(b2)-Math.sqrt(b1)}return{id,ed}}
 // gen(N,S): S(i, multiply r,g,b, stain r,g,b,a, height)
+function sw(a,N,x,y){x=((x%N)+N)%N;y=((y%N)+N)%N;const xi=x|0,yi=y|0,tx=x-xi,ty=y-yi,x1=(xi+1)%N,r0=yi*N,r1=((yi+1)%N)*N,p=a[r0+xi],q=a[r0+x1],r=a[r1+xi],u=a[r1+x1];return p+(q-p)*tx+(r-p+(p-q+u-r)*tx)*ty}
+function vor(N,g,seed){let s=seed;const R=()=>(s=(s*16807)%2147483647)/2147483647,cs=N/g,jx=new Float32Array(g*g),jy=new Float32Array(g*g),jv=new Float32Array(g*g);for(let i=0;i<g*g;i++){jx[i]=R();jy[i]=R();jv[i]=R()}
+  const id=new Float32Array(N*N),ed=new Float32Array(N*N);
+  for(let y=0;y<N;y++){const cy=Math.floor(y/cs);for(let x=0;x<N;x++){const cx=Math.floor(x/cs);let b1=1e9,b2=1e9,v=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const gx=cx+dx,gy=cy+dy,k=((gy+g)%g)*g+(gx+g)%g,px=(gx+jx[k])*cs,py=(gy+jy[k])*cs,d=(x-px)**2+(y-py)**2;if(d<b1){b2=b1;b1=d;v=jv[k]}else if(d<b2)b2=d}
+    const i=y*N+x;id[i]=v;ed[i]=Math.sqrt(b2)-Math.sqrt(b1)}}return{id,ed}}
+// gen(N,S): S(i, multiply r,g,b, stain r,g,b,a, height). Materials modelled on real references.
 const MATS={
- marble:{bump:.35,spec:.55,shin:45,gen(N,S){const n=fbmTile(N,3,6,11),m=fbmTile(N,5,5,29),c=fbmTile(N,4,4,23);
-   for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const t=Math.abs(Math.sin((x/N*2+y/N+n[i]*4)*Math.PI)),t2=Math.abs(Math.sin((-x/N+y/N*3+m[i]*6)*Math.PI)),v=(1-sst(0,.16,t))*(.35+.65*m[i]),v2=(1-sst(0,.05,t2))*.35,cl=(c[i]-.5)*26,d=v*48+v2*30;
-     S(i,252+cl-d,252+cl-d*.97,254+cl-d*.9,0,0,0,0,c[i]*.4)}}},
- trav:{bump:1.6,spec:.08,shin:8,gen(N,S){const b=fbmTile(N,2,5,31,1,6),p=fbmTile(N,40,2,37,1,3),q=fbmTile(N,80,2,41),f=fbmTile(N,32,3,43);
-   for(let i=0;i<N*N;i++){const pore=sst(.74,.8,p[i])*.7+sst(.78,.84,q[i])*.45,bd=(b[i]-.5)*60,g=(f[i]-.5)*28,d=-bd-g+pore*70;
-     S(i,242-d*.9,238-d,228-d*1.15,120,95,60,pore*.2,b[i]*.6+f[i]*.3-pore*.45)}}},
- stone:{bump:1.8,spec:.05,shin:6,gen(N,S){const g=fbmTile(N,64,3,51),b=fbmTile(N,4,5,53),k=fbmTile(N,180,1,57);
-   for(let i=0;i<N*N;i++){const sp=sst(.8,.88,k[i]),d=(g[i]-.5)*-60+(b[i]-.5)*-45+sp*45;S(i,234-d,230-d,222-d*1.1,90,75,55,sp*.15,g[i]*.7+b[i]*.4-sp*.3)}}},
- granite:{bump:.9,spec:.3,shin:25,gen(N,S){const k=fbmTile(N,90,2,61),j=fbmTile(N,70,2,67),b=fbmTile(N,6,3,71);
-   for(let i=0;i<N*N;i++){const dk=sst(.6,.66,k[i]),pk=sst(.62,.68,j[i])*(1-dk),lt=1-sst(.32,.38,k[i]),v=235-dk*150+lt*20+(b[i]-.5)*30;S(i,v,v,v*1.01,225,160,150,pk*.4,k[i]*.6)}}},
- wood:{bump:1.6,spec:.15,shin:14,gen(N,S){const w=fbmTile(N,3,4,81),f=fbmTile(N,2,4,83,1,48),k=fbmTile(N,8,3,87);
-   for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const r=y/N*18+w[i]*5,fr=r-Math.floor(r),ring=sst(.72,.98,fr)*(1-sst(.98,1,fr)),fb=(f[i]-.5)*80,kn=(k[i]-.5)*30,d=ring*75-fb-kn;
-     S(i,245-d*.85,240-d,232-d*1.2,0,0,0,0,f[i]*.8-ring*.6)}}},
- bronze:{bump:1.8,spec:.3,shin:14,gen(N,S){const p=fbmTile(N,4,5,91),g=fbmTile(N,40,3,93),q=fbmTile(N,12,3,97);
-   for(let i=0;i<N*N;i++){const vg=sst(.58,.76,p[i])*.38,dk=sst(.48,.3,p[i])*.4,gg=(g[i]-.5)*40,st=sst(.62,.78,q[i])*.25;
-     S(i,150+gg,160+gg,150+gg,vg>dk?85:30,vg>dk?150:38,vg>dk?125:30,Math.max(vg,dk,st),g[i]*.5+p[i]*.4)}}},
- brass:{bump:.5,spec:.9,shin:45,gen(N,S){const s=fbmTile(N,2,4,101,1,64),b=fbmTile(N,4,4,103),g=fbmTile(N,64,2,107);
-   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*55+(g[i]-.5)*20,tn=sst(.58,.8,b[i])*.45;S(i,238+st,238+st,236+st,105,72,30,tn,s[i]*.5+g[i]*.2)}}},
- copper:{bump:.6,spec:.8,shin:40,gen(N,S){const s=fbmTile(N,2,4,111,1,64),b=fbmTile(N,4,4,113),v=fbmTile(N,8,3,117);
-   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*55,tn=sst(.6,.8,b[i])*.4,vg=sst(.7,.82,v[i])*.6;S(i,238+st,236+st,234+st,vg>tn?95:95,vg>tn?170:55,vg>tn?140:30,Math.max(tn,vg),s[i]*.5-vg*.4)}}},
- steel:{bump:.6,spec:.7,shin:35,gen(N,S){const s=fbmTile(N,2,4,121,1,80),b=fbmTile(N,5,5,123),g=fbmTile(N,80,2,127);
-   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*45+(g[i]-.5)*18,rs=sst(.7,.86,b[i])*.55;S(i,236+st,238+st,242+st,135,68,28,rs,s[i]*.4+g[i]*.3-rs*.4)}}},
- iron:{bump:2,spec:.35,shin:16,gen(N,S){const g=fbmTile(N,48,3,131),b=fbmTile(N,5,4,133);
-   for(let i=0;i<N*N;i++){const d=(g[i]-.5)*-80,rs=sst(.66,.84,b[i])*.4;S(i,228+d,228+d,232+d,115,58,28,rs,g[i]*.8)}}},
+ // Carrara marble: domain-warped vein contours + hairline veins, faint cloudiness
+ marble:{bump:.25,spec:.6,shin:60,gen(N,S){const w1=fbmTile(N,2,5,211),w2=fbmTile(N,2,5,223),f=fbmTile(N,2,6,227),g=fbmTile(N,4,5,229),cl=fbmTile(N,3,4,233),wd=fbmTile(N,3,3,239);
+   for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const u=x+(w1[i]-.5)*N*.9,v=y+(w2[i]-.5)*N*.9,A=Math.abs(sw(f,N,u,v)-.5),B=Math.abs(sw(g,N,u+37,v+91)-.5),Wd=.01+.03*wd[i],
+     vein=1-sst(0,Wd,A),halo=(1-sst(0,Wd*6,A))*.22,hair=(1-sst(0,.006,B))*.5,d=Math.min(1,vein*.85+halo+hair)*(.45+.55*wd[i]),c=(cl[i]-.5)*14;
+     S(i,250+c-d*95,251+c-d*88,253+c-d*76,0,0,0,0,cl[i]*.3-vein*.15)}}},
+ // Roman travertine: horizontal bedding, lens-shaped voids with dirt inside
+ trav:{bump:1.5,spec:.1,shin:10,gen(N,S){const bd=fbmTile(N,1,5,241,1,10),bd2=fbmTile(N,2,4,251,1,24),p=fbmTile(N,20,2,257,1,5),p2=fbmTile(N,48,2,263,1,3),gr=fbmTile(N,96,2,269),cl=fbmTile(N,3,3,271);
+   for(let i=0;i<N*N;i++){const band=(bd[i]-.5)*2,band2=bd2[i]-.5,po=Math.max(sst(.76,.8,p[i]),sst(.8,.83,p2[i])*.6),g=(gr[i]-.5)*22,warm=(cl[i]-.5)*20,d=-band*34-band2*30-g+po*30;
+     S(i,244-d*.85+warm*.3,234-d-warm*.1,220-d*1.2-warm*.4,150,122,86,po*.35,.5+band*.3+band2*.3+g*.004-po*.5)}}},
+ // sandstone / limestone: fine grain, bedding, iron-oxide blooms, dark grains
+ stone:{bump:1.7,spec:.06,shin:7,gen(N,S){const gr=fbmTile(N,128,2,281),gr2=fbmTile(N,48,3,283),bd=fbmTile(N,1,4,287,1,14),ox=fbmTile(N,4,4,293),pk=fbmTile(N,200,1,297);
+   for(let i=0;i<N*N;i++){const sp=sst(.86,.92,pk[i]),dg=sst(.8,.88,gr[i])*.4,o=sst(.55,.75,ox[i]),d=(gr2[i]-.5)*-45+(bd[i]-.5)*-40+dg*25+sp*18;
+     S(i,236-d,231-d*1.02,222-d*1.1,150,95,50,o*.22,gr2[i]*.6+bd[i]*.3+gr[i]*.25-sp*.15)}}},
+ // granite: real mineral grains (black mica, pink feldspar, grey quartz)
+ granite:{bump:.7,spec:.45,shin:40,gen(N,S){const V=vor(N,128,301),f=fbmTile(N,8,3,307);
+   for(let i=0;i<N*N;i++){const m=V.id[i],e=1-sst(0,1.2,V.ed[i]),t=(f[i]-.5)*18-e*40;let r,g,b;if(m<.2){r=g=b=72}else if(m<.48){r=238;g=200;b=188}else if(m<.56){r=g=b=150}else{r=g=222+m*30;b=r+3}
+     S(i,r+t,g+t,b+t,0,0,0,0,(m<.2?.2:m<.48?.55:.8)-e*.3)}}},
+ // weathered oak: growth rings, open pores along the grain, silver-grey weathering
+ wood:{bump:1.5,spec:.12,shin:12,gen(N,S){const w=fbmTile(N,2,4,311),f=fbmTile(N,2,4,313,1,48),pr=fbmTile(N,2,2,317,1,128),br=fbmTile(N,48,2,319,1,2),gy=fbmTile(N,3,4,323),kn=fbmTile(N,6,3,329);
+   for(let y=0,i=0;y<N;y++)for(let x=0;x<N;x++,i++){const r=y/N*16+w[i]*4+(kn[i]-.5)*3,fr=r-Math.floor(r),late=sst(.6,.95,fr)*(1-sst(.95,1,fr)),pore=sst(.72,.8,pr[i])*sst(.45,.6,br[i]),fb=(f[i]-.5)*70,d=late*70+pore*60-fb,sv=sst(.45,.75,gy[i]);
+     S(i,240-d*.8,232-d,220-d*1.25,148,146,140,sv*.35,f[i]*.7-late*.5-pore*.6)}}},
+ // outdoor bronze: brown cuprite mottling, casting texture; verdigris comes from relief() cavities
+ bronze:{bump:1.6,spec:.35,shin:18,gen(N,S){const p=fbmTile(N,3,5,331),g=fbmTile(N,64,3,337),c=fbmTile(N,10,3,341),m=fbmTile(N,5,4,347);
+   for(let i=0;i<N*N;i++){const dk=.25+sst(.4,.7,c[i])*.4,mot=(m[i]-.5)*40,gg=(g[i]-.5)*26;S(i,168+mot+gg,150+mot+gg,128+mot+gg,58,42,30,dk,g[i]*.4+p[i]*.5)}}},
+ // polished brass: fine polishing lines, tarnish clouds
+ brass:{bump:.4,spec:1,shin:60,gen(N,S){const s=fbmTile(N,2,3,351,1,96),b=fbmTile(N,3,4,353),g=fbmTile(N,96,1,357);
+   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*40+(g[i]-.5)*10,tn=sst(.55,.8,b[i])*.5;S(i,245+st,240+st,228+st,92,66,30,tn,s[i]*.3)}}},
+ copper:{bump:.6,spec:.85,shin:45,gen(N,S){const s=fbmTile(N,2,3,361,1,96),b=fbmTile(N,3,4,363),v=fbmTile(N,8,3,367);
+   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*45,tn=sst(.58,.8,b[i])*.4,vg=sst(.68,.8,v[i])*.6,G=vg>tn;S(i,240+st,226+st,218+st,G?110:90,G?180:50,G?150:32,Math.max(tn,vg),s[i]*.4-vg*.4)}}},
+ // brushed stainless steel with pitting and rust blooms
+ steel:{bump:.5,spec:.75,shin:40,gen(N,S){const s=fbmTile(N,1,3,371,1,160),g=fbmTile(N,128,1,373),pt=fbmTile(N,150,1,377),b=fbmTile(N,5,5,379);
+   for(let i=0;i<N*N;i++){const st=(s[i]-.5)*50+(g[i]-.5)*12,pit=sst(.88,.94,pt[i]),rs=sst(.74,.88,b[i])*.5;S(i,232+st-pit*18,236+st-pit*18,242+st-pit*18,140,66,26,rs,s[i]*.3-pit*.12)}}},
+ // sand-cast iron with rust blooms that darken at the core
+ iron:{bump:2,spec:.3,shin:14,gen(N,S){const g=fbmTile(N,96,3,381),b=fbmTile(N,6,4,383),co=fbmTile(N,20,2,387);
+   for(let i=0;i<N*N;i++){const d=(g[i]-.5)*-70,rs=sst(.58,.8,b[i])*.55,rc=sst(.7,.8,co[i]);S(i,220+d,222+d,226+d,160-rc*90,78-rc*43,32-rc*12,rs,g[i]*.9-rs*.2)}}},
  galv:{bump:.4,spec:.6,shin:30,gen(N,S){const C=cells(N,90,141),g=fbmTile(N,64,2,143);
    for(let i=0;i<N*N;i++){const v=205+C.id[i]*45+(g[i]-.5)*14-(1-sst(0,2.5,C.ed[i]))*25;S(i,v,v+2,v+5,0,0,0,0,C.id[i]*.5)}}},
  rubber:{bump:.25,spec:.55,shin:22,gen(N,S){const g=fbmTile(N,64,2,151);for(let i=0;i<N*N;i++){const v=248+(g[i]-.5)*14;S(i,v,v,v,0,0,0,0,g[i]*.3)}}},
@@ -807,10 +825,13 @@ function boxBlur(a,w,h,r){const t=new Float32Array(a.length),k=1/(2*r+1);
   for(let y=0;y<h;y++){const o=y*w;let s=0;for(let x=-r;x<=r;x++)s+=a[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[o+x]=s*k;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
   for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=s*k;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return a}
 // weathering per material: streak colour+strength, moss, edge wear, metal env reflection
-const WX={marble:{len:.35,sc:[105,108,106],sa:.16,moss:.12,wear:14,env:0},trav:{len:.7,sc:[105,88,62],sa:.32,moss:.4,wear:18,env:0},stone:{len:.7,sc:[80,72,60],sa:.3,moss:.38,wear:16,env:0},
- granite:{sc:[70,70,70],sa:.2,moss:.15,wear:10,env:.08},wood:{sc:[55,38,22],sa:.3,moss:.18,wear:10,env:0},bronze:{len:.9,sc:[70,150,122],sa:.5,moss:0,wear:26,env:.12},
- brass:{sc:[95,72,30],sa:.25,moss:0,wear:30,env:.35},copper:{len:.9,sc:[80,165,135],sa:.42,moss:0,wear:28,env:.3},steel:{len:1,sc:[140,64,24],sa:.38,moss:0,wear:22,env:.3},
- iron:{len:1,sc:[120,54,24],sa:.38,moss:0,wear:24,env:.15},galv:{sc:[200,200,195],sa:.18,moss:0,wear:12,env:.25},rubber:{sc:[0,0,0],sa:0,moss:0,wear:0,env:.05},organic:{sc:[0,0,0],sa:0,moss:0,wear:0,env:0}};
+// weathering per material: streaks, moss, grime/verdigris in cavities (cav,ca), edge wear tint (wc), metal env reflection, marble translucency (sss)
+const WX={marble:{len:.35,sc:[105,108,106],sa:.14,moss:.1,wear:12,env:0,cav:[150,146,136],ca:.3,sss:1},trav:{len:.7,sc:[100,84,60],sa:.3,moss:.35,wear:16,env:0,cav:[110,92,66],ca:.35},
+ stone:{len:.7,sc:[78,70,58],sa:.3,moss:.38,wear:14,env:0,cav:[90,80,66],ca:.35},granite:{sc:[70,70,70],sa:.2,moss:.15,wear:10,env:.1,cav:[60,60,60],ca:.25},
+ wood:{sc:[55,38,22],sa:.3,moss:.18,wear:12,env:0,cav:[48,34,22],ca:.45},bronze:{len:.9,sc:[118,178,155],sa:.34,moss:0,wear:40,wc:[1.25,1,.55],env:.12,cav:[122,192,166],ca:.55},
+ brass:{sc:[95,72,30],sa:.25,moss:0,wear:30,wc:[1.2,1,.6],env:.35,cav:[70,55,25],ca:.35},copper:{len:.9,sc:[96,170,142],sa:.4,moss:0,wear:30,wc:[1.25,.9,.7],env:.3,cav:[110,185,155],ca:.6},
+ steel:{len:1,sc:[140,64,24],sa:.34,moss:0,wear:22,env:.35,cav:[120,60,25],ca:.35},iron:{len:1,sc:[120,54,24],sa:.38,moss:0,wear:22,env:.15,cav:[105,48,22],ca:.5},
+ galv:{sc:[200,200,195],sa:.18,moss:0,wear:12,env:.25},rubber:{sc:[0,0,0],sa:0,moss:0,wear:0,env:.05},organic:{sc:[0,0,0],sa:0,moss:0,wear:0,env:0}};
 function n1d(n,cell,seed){let s=seed*9973+7;const R=()=>(s=(s*16807)%2147483647)/2147483647,k=Math.ceil(n/cell)+2,g=Array.from({length:k},R),o=new Float32Array(n);
   for(let x=0;x<n;x++){const f=x/cell,i=f|0,t=f-i,u=t*t*(3-2*t);o[x]=g[i]+(g[i+1]-g[i])*u}return o}
 function relief(x,w,h,tl,ox,oy,M,k,S,seed){const im=x.getImageData(0,0,w,h),D=im.data,n=w*h,N=tl.N,TH=tl.h,Q=WX[k]||WX.organic,sc=S/2;
@@ -825,13 +846,13 @@ function relief(x,w,h,tl,ox,oy,M,k,S,seed){const im=x.getImageData(0,0,w,h),D=im
     for(let y=0;y<h;y++){const i=y*w+X;if(A[i]<.5){cur=0;continue}if(y===0||A[i-w]<.5)cur=start;else cur*=dec;st[i]=cur}
     if(Q.moss){let done=false;for(let y=h-1;y>=0;y--){const i=y*w+X;if(A[i]<.5){bot=-1;done=false;continue}if(done)continue;if(bot<0)bot=y;const d=(bot-y)/((8+14*c2[X])*sc);if(d>1){done=true;continue}ms[i]=(1-d)*(.4+.6*sst(.3,.7,c1[X]))}}}
   let lx=-.45,ly=-.7,lz=.55;const ln=Math.hypot(lx,ly,lz);lx/=ln;ly/=ln;lz/=ln;let hx=lx,hy=ly,hz=lz+1;const hn=Math.hypot(hx,hy,hz);hx/=hn;hy/=hn;hz/=hn;const sp0=Math.pow(hz,M.shin);
-  const SUN=[1,.96,.88],SKY=[.78,.86,1],GND=[.62,.55,.47],amb=(ny,c)=>{const t=.5-.5*ny;return GND[c]+(SKY[c]-GND[c])*t},flat=[0,1,2].map(c=>amb(0,c)*.5+SUN[c]*lz*.62);
+  const jit=1+((seed*37)%100/100-.5)*.07,SUN=[1,.96,.88],SKY=[.78,.86,1],GND=[.62,.55,.47],amb=(ny,c)=>{const t=.5-.5*ny;return GND[c]+(SKY[c]-GND[c])*t},flat=[0,1,2].map(c=>amb(0,c)*.5+SUN[c]*lz*.62);
   for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=y*w+X,o=i*4,a=D[o+3];if(a<8)continue;
     const gx=(H[i+1]-H[i-1])*.5*sc,gy=(H[i+w]-H[i-w])*.5*sc,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl,df=Math.max(0,nx*lx+ny*ly+nz*lz),
       wg=sst(.45,.85,a/255),cav=Math.max(0,Math.min(1,(Hc[i]-H[i])*1.4)),cvx=Math.max(0,Math.min(1,(H[i]-Hc[i])*1.6)),ao=1-cav*.45*wg-(1-sst(.1,.6,a3[i]))*.12*wg,
-      sp=Math.max(0,Math.pow(Math.max(0,nx*hx+ny*hy+nz*hz),M.shin)-sp0)*M.spec*255*wg,ev=Q.env*Math.max(0,(.5-.5*ny)-.5)*255*wg*(1+cvx),
+      sp=Math.max(0,Math.pow(Math.max(0,nx*hx+ny*hy+nz*hz),M.shin)-sp0)*M.spec*255*wg*(1+st[i]*Q.sa*3),ev=Q.env*Math.max(0,(.5-.5*ny)-.5)*255*wg*(1+cvx),
       sa=st[i]*Q.sa*wg*(.6+.4*cav+.4),ma=ms[i]*Q.moss*wg;
-    for(let c=0;c<3;c++){let v=D[o+c];v=v+(Q.sc[c]-v)*Math.min(.9,sa);v=v+([70,98,48][c]-v)*Math.min(.85,ma);v+=cvx*Q.wear*wg;
+    for(let c=0;c<3;c++){let v=D[o+c];v=v+(Q.sc[c]-v)*Math.min(.9,sa);v=v+([70,98,48][c]-v)*Math.min(.85,ma);if(Q.ca)v=v+(Q.cav[c]-v)*Math.min(.85,cav*Q.ca*wg*1.3);v+=cvx*Q.wear*wg*(Q.wc?Q.wc[c]:1);if(Q.sss)v+=sst(.55,1,a3[i])*[9,8,6][c]*wg;v*=jit;
       const lit=(amb(ny,c)*.5+SUN[c]*df*.62)/flat[c];D[o+c]=clp(v*(1+(lit-1)*wg)*ao+sp+ev*(c===2?1.05:.95))}}
   x.putImageData(im,0,0)}
 const SPR={},SPS=(()=>{try{return matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700?2:3}catch(_){return 2}})();
