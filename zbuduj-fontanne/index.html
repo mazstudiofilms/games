@@ -240,7 +240,8 @@ kbd{background:#fff;border:1px solid var(--c2);border-bottom-width:2px;border-ra
       <p class="f">Woda wylatuje z dyszy z prędkością <b>v = √(2Δp/ρ)</b> (prawo Bernoulliego). Strumień pionowy wznosi się na <b>h = v²/2g</b>, a pod kątem θ doleci na odległość <b>R = v²·sin2θ/g</b>. Złota linia to tor bez oporu powietrza.</p>
       <p class="f">Elementy mają prawdziwe gęstości: marmur 2700 kg/m³, trawertyn 2500, brąz 8800 (posągi są puste w środku), woda 1000. Wszystko w basenie dostaje siłę wyporu Archimedesa: kaczuszka pływa, moneta tonie. Pełna misa waży więcej, więc krzywa wieża może się przewrócić.</p>
       <p class="f"><b>Wieża ciśnień</b> działa bez pompy: woda wypływa z prędkością <b>v = √(2gh)</b> (prawo Torricellego), a ciśnienie na dnie to <b>p = ρgh</b>. Im wyższy słup wody, tym dalej sięga strumień. Tak miasta od XIX wieku utrzymują ciśnienie w kranach. <b>Akwedukt</b> niesie wodę korytem na łukach, jak rzymskie Aqua Virgo. <b>Koło wodne</b> obraca się, bo krople przekazują łopatkom swój pęd. <b>Kliny łuku</b> trzymają się nawzajem tylko dzięki ściskaniu, jak w prawdziwym łuku. Belka z drewna dębowego pływa, a kamienny blok tonie. <b>Kubeł przechylny</b> ma oś nisko i ciężarek na dole: pusty stoi prosto, ale gdy nalejesz wody, środek ciężkości wędruje nad oś i kubeł się przewraca, wylewa wodę i wraca. <b>Huśtawka z kubkami</b> przechyla się na stronę z większą ilością wody. <b>Kratownica</b> jest sztywna, bo zbudowana jest z trójkątów, a trójkąta nie da się zgnieść bez złamania pręta. Stalowy <b>dźwigar</b> ma kształt litery I: najwięcej stali jest na górze i na dole, tam gdzie belka najmocniej się ściska i rozciąga.</p>
-    </div>
+          <p class="f"><b>Rodzaje dysz</b> (zakładka Dysze w Elementach) są wzorowane na prawdziwych. <b>Dysza pianowa</b> zasysa powietrze, więc strumień jest biały, gruby i niższy. <b>Dzwon wodny</b> rozlewa wodę po talerzyku w gładką kopułę. <b>Tulipan</b> robi stożek w kształcie kielicha kwiatu. <b>Wachlarz</b> ma płaską szczelinę i rozkłada wodę w płaski wachlarz. <b>Korona wielostrumieniowa</b> ma kilka otworów pod różnymi kątami. <b>Strumień laminarny</b> płynie bez zawirowań, więc wygląda jak szklany pręt, i skacze kawałkami (jumping jet). <b>Mgiełka</b> rozpyla wodę na drobne kropelki, które unoszą się w powietrzu. <b>Gejzer</b> co kilka sekund wystrzeliwuje wysoki słup piany, jak Old Faithful.</p>
+</div>
     <div class="tabp" data-p="about" role="tabpanel" hidden id="about"></div>
     <div class="tabp" data-p="help" role="tabpanel" hidden>
       <dl class="help">
@@ -328,6 +329,31 @@ const T={
    c.fillStyle=lg(c,-10,0,10,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-10,-4,20,17);c.fillStyle=BRASS[2];c.fillRect(-11,-5,22,3);c.fillRect(-10,6,20,2);
    c.save();c.translate(0,-6);c.rotate(a);c.fillStyle=lg(c,-4,0,4,0,[BRASS[2],BRASS[0],BRASS[2]]);c.fillRect(-4,-14,8,14);c.fillStyle=BRASS[2];c.fillRect(-5,-15,10,3);c.fillStyle='#2b2b2b';c.fillRect(-2.5,-16,5,2.5);c.restore();
    c.fillStyle=lg(c,-5,-11,5,-1,[BRASS[0],BRASS[2]]);circ(c,0,-6,5);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1;c.stroke()}},
+ foam:{name:'Dysza pianowa',mat:'mosiądz',rho:3000,cat:C_NZ,box:[-11,-18,11,13],parts:[['r',0,0,22,26]],emit:[0,-17,0,-1],rate:1.3,kTraj:.66,
+   jet:b=>({a:(Math.random()-.5)*.2,k:.6+Math.random()*.12,foam:1}),draw:c=>{const B=lg(c,-10,0,10,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);
+   c.fillStyle=B;c.fillRect(-10,-5,20,18);c.fillStyle=BRASS[2];c.fillRect(-11,-6,22,3);c.fillStyle=B;c.fillRect(-7,-16,14,11);c.fillStyle=BRASS[2];c.fillRect(-8,-17,16,3);
+   c.fillStyle='#2b2b2b';for(const x of[-4,0,4])c.fillRect(x-1,-18,2,2);c.fillStyle='rgba(0,0,0,.35)';for(const x of[-5,5]){c.fillRect(x-1,-12,2,4)}}},
+ bell:{name:'Dzwon wodny',mat:'mosiądz',rho:3000,cat:C_NZ,box:[-11,-18,11,13],parts:[['r',0,0,20,26]],emit:[0,-17,0,-1],rate:1.7,notraj:1,
+   jet:b=>({a:(Math.random()-.5)*2.7,k:.4+Math.random()*.03}),draw:c=>{c.fillStyle=lg(c,-8,0,8,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-8,-4,16,17);c.fillStyle=BRASS[2];c.fillRect(-9,-5,18,3);
+   c.fillStyle=lg(c,-2,0,2,0,[BRASS[2],BRASS[0],BRASS[2]]);c.fillRect(-2,-15,4,11);c.fillStyle=lg(c,0,-18,0,-13,[BRASS[0],BRASS[2]]);c.beginPath();c.ellipse(0,-15,10,2.6,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.8;c.stroke()}},
+ tulip:{name:'Tulipan',mat:'mosiądz',rho:3000,cat:C_NZ,box:[-12,-18,12,13],parts:[['r',0,0,20,26]],emit:[0,-17,0,-1],rate:1.4,notraj:1,
+   jet:b=>{const sg=Math.random()<.5?-1:1;return{a:sg*(.34+Math.random()*.1),k:.85+Math.random()*.05}},draw:c=>{c.fillStyle=lg(c,-8,0,8,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-8,-4,16,17);c.fillStyle=BRASS[2];c.fillRect(-9,-5,18,3);
+   c.fillStyle=lg(c,-11,0,11,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.beginPath();c.moveTo(-3,-5);c.lineTo(-11,-17);c.lineTo(11,-17);c.lineTo(3,-5);c.closePath();c.fill();c.fillStyle='#2b2b2b';c.fillRect(-9,-18,18,1.8);c.fillStyle=BRASS[0];c.fillRect(-1,-17,2,10)}},
+ fan:{name:'Wachlarz',mat:'mosiądz',rho:3000,cat:C_NZ,box:[-13,-18,13,13],parts:[['r',0,0,20,26]],emit:[0,-16,0,-1],rate:1.5,notraj:1,
+   jet:b=>({a:(Math.random()-.5)*1.4,k:.92+Math.random()*.06}),draw:c=>{c.fillStyle=lg(c,-8,0,8,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-8,-4,16,17);c.fillStyle=BRASS[2];c.fillRect(-9,-5,18,3);
+   c.fillStyle=lg(c,0,-17,0,-5,[BRASS[0],BRASS[2]]);c.beginPath();c.moveTo(-3,-5);c.lineTo(-12,-15);c.quadraticCurveTo(0,-19,12,-15);c.lineTo(3,-5);c.closePath();c.fill();c.strokeStyle='#2b2b2b';c.lineWidth=1.4;c.beginPath();c.moveTo(-10,-15.4);c.quadraticCurveTo(0,-18.6,10,-15.4);c.stroke()}},
+ crown:{name:'Korona wielostrumieniowa',mat:'mosiądz',rho:3000,cat:C_NZ,box:[-12,-18,12,13],parts:[['r',0,0,22,26]],emit:[0,-15,0,-1],rate:1.5,
+   jet:b=>{const i=b.ci=((b.ci||0)+1)%7,A=[-.55,-.36,-.18,0,.18,.36,.55][i];return{a:A+(Math.random()-.5)*.02,k:i===3?1:.88}},draw:c=>{c.fillStyle=lg(c,-9,0,9,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.fillRect(-9,-4,18,17);c.fillStyle=BRASS[2];c.fillRect(-10,-5,20,3);
+   c.fillStyle=lg(c,-10,-16,6,-4,[BRASS[0],BRASS[1],BRASS[2]]);c.beginPath();c.ellipse(0,-5,10,10,0,Math.PI,0);c.fill();c.fillStyle='#2b2b2b';for(const a of[-.55,-.28,0,.28,.55]){circ(c,Math.sin(a)*8.5,-5-Math.cos(a)*8.5,1.1);c.fill()}}},
+ mist:{name:'Mgiełka',mat:'stal',rho:3000,cat:C_NZ,box:[-14,-10,14,5],parts:[['r',0,-2,28,10]],emit:[0,-9,0,-1],rate:.35,notraj:1,
+   jet:b=>({a:(Math.random()-.5)*1.2,k:.22+Math.random()*.1,mist:1}),draw:c=>{c.fillStyle=lg(c,0,-8,0,4,['#d9dde2','#8d939b']);c.fillRect(-14,-5,28,9);c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=.8;c.strokeRect(-14,-5,28,9);
+   for(const x of[-9,-3,3,9]){c.fillStyle='#c5cad1';c.fillRect(x-2,-9,4,4);c.fillStyle='#2b2b2b';c.fillRect(x-.6,-9.6,1.2,1)}}},
+ laminar:{name:'Strumień laminarny',mat:'stal',rho:3000,cat:C_NZ,box:[-14,-24,16,13],parts:[['r',0,0,26,26]],emit:[6,-21,.34,-.94],rate:1.2,kTraj:.7,
+   pulse:b=>(clock*1.15+b.id*.37)%1<.62,jet:b=>({a:0,k:.7,clean:1}),draw:c=>{c.fillStyle=lg(c,-13,0,13,0,['#7d848c','#e3e7ec','#b8bec6','#6f757d']);c.fillRect(-13,-4,26,17);c.fillStyle='#5b6168';c.fillRect(-14,-5,28,3);
+   c.save();c.translate(2,-6);c.rotate(.35);c.fillStyle=lg(c,-5,0,5,0,['#6f757d','#e3e7ec','#7d848c']);c.fillRect(-5,-16,10,16);c.fillStyle='#4a4f55';c.fillRect(-6,-17,12,3);c.fillStyle='#1d1f22';c.fillRect(-2,-17.6,4,1.4);c.restore()}},
+ geyser:{name:'Gejzer',mat:'granit i brąz',rho:2700,cat:C_NZ,box:[-20,-7,20,4],parts:[['r',0,-1,38,8]],emit:[0,-6,0,-1],rate:1.6,kTraj:1.15,
+   pulse:b=>(clock+b.id*.7)%3.2<.85,jet:b=>({a:(Math.random()-.5)*.12,k:1.15+Math.random()*.05,foam:1}),draw:c=>{c.fillStyle=lg(c,0,-5,0,4,['#9a958d','#76716a']);c.fillRect(-20,-4,40,8);c.strokeStyle='rgba(40,35,30,.35)';c.lineWidth=.8;c.strokeRect(-20,-4,40,8);
+   c.fillStyle=lg(c,-13,0,13,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.beginPath();c.ellipse(0,-4,13,3.4,0,0,7);c.fill();c.fillStyle='#1d1f22';c.beginPath();c.ellipse(0,-4.4,6,1.8,0,0,7);c.fill()}},
  grate:{name:'Dysza posadzkowa',mat:'granit i brąz',rho:2700,cat:C_NZ,box:[-18,-6,18,4],parts:[['r',0,-1,34,8]],emit:[0,-6,0,-1],draw:c=>{
    c.fillStyle=lg(c,0,-5,0,4,['#9a958d','#7c776f']);c.fillRect(-18,-4,36,8);c.strokeStyle='rgba(40,35,30,.35)';c.lineWidth=.8;c.strokeRect(-18,-4,36,8);
    c.fillStyle=lg(c,-11,0,11,0,[BRASS[2],BRASS[0],BRASS[1],BRASS[2]]);c.beginPath();c.ellipse(0,-4,11,3,0,0,7);c.fill();c.fillStyle='#2b2b2b';for(let k=-2;k<=2;k++){c.fillRect(k*4-1,-5.2,2,2.4)}c.fillStyle=BRASS[0];c.fillRect(-1.5,-6,3,2)}},
@@ -682,7 +708,7 @@ function origin(b){const c=Math.cos(b.angle),s=Math.sin(b.angle);return{x:b.posi
 function toWorld(b,lx,ly){const c=Math.cos(b.angle),s=Math.sin(b.angle),X=lx+b.off.x,Y=ly+b.off.y;return{x:b.position.x+X*c-Y*s,y:b.position.y+X*s+Y*c}}
 function emitInfo(b){const D=T[b.kind];let e=D.emit;if(D.swing){const a=b.sw||0,sa=Math.sin(a),ca=Math.cos(a);e=[15*sa,-6-15*ca,sa,-ca]}const p=toWorld(b,e[0],e[1]),c=Math.cos(b.angle),s=Math.sin(b.angle);return{p,dx:e[2]*c-e[3]*s,dy:e[2]*s+e[3]*c}}
 function removePiece(b){Composite.remove(eng.world,b);if(b.pin)Composite.remove(eng.world,b.pin);pieces=pieces.filter(q=>q!==b);if(sel===b)sel=null;if(drag&&drag.b===b)endDrag()}
-function clearAll(){[...pieces].forEach(removePiece);drops.forEach(d=>Composite.remove(eng.world,d));drops=[];ripples=[];spray=[]}
+function clearAll(){[...pieces].forEach(removePiece);drops.forEach(d=>Composite.remove(eng.world,d));drops=[];ripples=[];spray=[];mist=[]}
 function addDrop(x,y,vx,vy){const b=Bodies.circle(x,y,3.5,{friction:0,frictionStatic:0,frictionAir:.002,restitution:.08,density:.001,slop:.02,collisionFilter:{category:C_WA,mask:C_ST|C_PC|C_WA}});
   Body.setVelocity(b,{x:vx*PPM/60,y:vy*PPM/60});b.isW=1;Composite.add(eng.world,b);drops.push(b)}
 
@@ -698,8 +724,9 @@ const SWP=[0,0,0],SWW=[0,2*Math.PI/4,2*Math.PI/1.6];
 function step(){
   const dt=STEP/1000;clock+=dt;seqUpdate(dt);SWP[1]+=SWW[1]*dt;SWP[2]+=SWW[2]*dt;
   for(const b of pieces)if(b.spd)b.sw=.6*Math.sin(SWP[b.spd])*(b.ch==='B'?-1:1);if(Math.abs(nightT-night)>.002)night+=(nightT-night)*Math.min(1,dt*1.2);
-  if(pumpOn)for(const b of pieces){if(!T[b.kind].emit)continue;const v=vOut(b.ch);if(v<.3){b.acc=0;continue}b.acc+=RATE*dt;
-    while(b.acc>=1){b.acc--;if(drops.length>=CAP||vol<DROP)continue;vol-=DROP;const e=emitInfo(b),j=(Math.random()-.5)*.06,vv=v*(1+(Math.random()-.5)*.04),c=Math.cos(j),s=Math.sin(j),dx=e.dx*c-e.dy*s,dy=e.dx*s+e.dy*c;
+  if(pumpOn)for(const b of pieces){const D=T[b.kind];if(!D.emit)continue;const v=vOut(b.ch);if(v<.3||(D.pulse&&!D.pulse(b))){b.acc=0;continue}b.acc+=RATE*(D.rate||1)*dt;
+    while(b.acc>=1){b.acc--;if(drops.length>=CAP||vol<DROP)continue;vol-=DROP;const e=emitInfo(b),J=D.jet?D.jet(b):null,j=J?J.a+(J.clean?0:(Math.random()-.5)*.03):(Math.random()-.5)*.06,vv=v*(J?J.k:1)*(1+(J&&J.clean?0:(Math.random()-.5)*.04)),c=Math.cos(j),s=Math.sin(j),dx=e.dx*c-e.dy*s,dy=e.dx*s+e.dy*c;
+      if(J&&(J.foam||J.mist)&&mist.length<300)for(let q=0;q<(J.mist?3:2);q++)mist.push({x:e.p.x+dx*4,y:e.p.y+dy*4,vx:dx*vv*PPM*(J.mist?.9:.75)+(Math.random()-.5)*30,vy:dy*vv*PPM*(J.mist?.9:.75),r:J.mist?3:2.2,l:J.mist?2.6:1,m:J.mist?1:0});
       const n0=drops.length;addDrop(e.p.x+dx*4,e.p.y+dy*4,dx*vv,dy*vv);if(drops.length>n0){const d=drops[drops.length-1];d.src=b.id;d.sq=++dseq}}}
   Engine.update(eng,STEP);
   for(const b of pieces){if(!T[b.kind].tank)continue;const c=Math.cos(-b.angle),s=Math.sin(-b.angle),inside=[];
@@ -880,7 +907,7 @@ const WR=2,WCv=mkC(W/WR,H/WR),wx=WCv.getContext('2d'),WB=mkC(W/WR,H/WR),wb=WB.ge
 const LUT=(()=>{const L=new Uint8ClampedArray(256*4);for(let a=0;a<256;a++){const o=a*4;if(a<70){L[o+3]=0;continue}
   if(a<120){const t=(a-70)/50;L[o]=214;L[o+1]=238;L[o+2]=252;L[o+3]=Math.round(90+t*80);continue}
   const t=Math.min(1,(a-120)/135);L[o]=190-t*70;L[o+1]=228-t*40;L[o+2]=246-t*18;L[o+3]=Math.round(120+t*40)}return L})();
-let spray=[],dseq=0;
+let spray=[],mist=[],dseq=0;
 function renderWater(){wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,WCv.width,WCv.height);wx.setTransform(1/WR,0,0,1/WR,0,0);wx.lineCap='round';wx.strokeStyle='#fff';
   const fast=new Path2D(),slow=new Path2D(),hi=new Path2D(),rib=new Path2D(),lastOf=new Map();let k=0;
   for(const d of drops){if(!d.src)continue;const l=lastOf.get(d.src);if(l&&d.sq-l.sq<=2&&d.positionPrev.y-d.position.y>.35&&l.positionPrev.y-l.position.y>.35){const dx=d.position.x-l.position.x,dy=d.position.y-l.position.y;if(dx*dx+dy*dy<500){rib.moveTo(l.position.x,l.position.y);rib.lineTo(d.position.x,d.position.y);if(d.position.y-d.positionPrev.y<1.2){hi.moveTo(l.position.x-1,l.position.y);hi.lineTo(d.position.x-1,d.position.y)}}}lastOf.set(d.src,d)}
@@ -894,7 +921,8 @@ function renderWater(){wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,WCv.width,W
   wo.putImageData(im,0,0);ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(WO,0,0,W,H);
   ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.stroke(hi);ctx.restore();
   ctx.fillStyle='rgba(235,248,255,.7)';ctx.beginPath();
-  spray=spray.filter(p=>{p.l-=1/60;if(p.l<=0)return false;p.vy+=g*PPM/60;p.x+=p.vx/60;p.y+=p.vy/60;ctx.moveTo(p.x+1.3,p.y);ctx.arc(p.x,p.y,1.3,0,7);return true});ctx.fill()}
+  spray=spray.filter(p=>{p.l-=1/60;if(p.l<=0)return false;p.vy+=g*PPM/60;p.x+=p.vx/60;p.y+=p.vy/60;ctx.moveTo(p.x+1.3,p.y);ctx.arc(p.x,p.y,1.3,0,7);return true});ctx.fill();
+  mist=mist.filter(p=>{p.l-=1/60;if(p.l<=0)return false;const gm=p.m?.05:.9;p.vy+=g*PPM/60*gm;if(p.m){p.vx*=.97;p.vy*=.97;p.r+=.1}p.x+=p.vx/60;p.y+=p.vy/60;ctx.fillStyle=p.m?`rgba(236,246,255,${Math.min(1,p.l)*.16})`:`rgba(255,255,255,${Math.min(1,p.l*2)*.75})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();return true})}
 
 /* ---------- render ---------- */
 function drawPiece(c,b){const d=T[b.kind];c.save();c.translate(b.position.x,b.position.y);c.rotate(b.angle);c.translate(b.off.x,b.off.y);
@@ -923,7 +951,7 @@ function render(){
   ctx.fillStyle=K.wall[1];ctx.fillRect(IN0,G-4,IN1-IN0,4);
   const Ls=renderLight();if(Ls)bloom(Ls);
   if(showTraj){ctx.setLineDash([3,6]);ctx.lineWidth=2;ctx.strokeStyle='rgba(254,153,41,.95)';ctx.font='600 13px Inter,sans-serif';
-    for(const b of pieces){if(!T[b.kind].emit)continue;const v=vOut(b.ch);if(v<.3)continue;const e=emitInfo(b),vx=e.dx*v*PPM,vy=e.dy*v*PPM,a=g*PPM;ctx.beginPath();ctx.moveTo(e.p.x,e.p.y);let top=null;
+    for(const b of pieces){if(!T[b.kind].emit||T[b.kind].notraj)continue;const v=vOut(b.ch)*(T[b.kind].kTraj||1);if(v<.3)continue;const e=emitInfo(b),vx=e.dx*v*PPM,vy=e.dy*v*PPM,a=g*PPM;ctx.beginPath();ctx.moveTo(e.p.x,e.p.y);let top=null;
       for(let t=.02;t<4;t+=.02){const x=e.p.x+vx*t,y=e.p.y+vy*t+.5*a*t*t;ctx.lineTo(x,y);if(vy<0&&!top&&vy+a*t>=0)top={x,y};if(y>G||x<0||x>W)break}ctx.stroke();
       if(top){ctx.setLineDash([]);ctx.fillStyle='rgba(12,41,64,.8)';const s=`${((e.p.y-top.y)/PPM).toFixed(1).replace('.',',')} m`;ctx.fillRect(top.x-22,top.y-24,44,18);ctx.fillStyle='#ffe39a';ctx.textAlign='center';ctx.fillText(s,top.x,top.y-10);ctx.setLineDash([3,6])}}
     ctx.setLineDash([])}
@@ -1035,8 +1063,8 @@ function example(i=0){const E=KITS[kit].exs[i];if(!E)return;const list=E[1],op=E
   if(fm)setTimeout(()=>{if(tok!==exTok)return;free.forEach(b=>{if(pieces.includes(b))anchor(b,false)});toast={s:'Rusztowanie zdjęte. Łuk trzyma się sam!',t:3}},list.length*D+fm)}
 
 function syncUI(){$('pump').setAttribute('aria-pressed',pumpOn);$('pres').value=P;$('presv').textContent=P.toFixed(2).replace('.',',')+' bar';$('traj').checked=showTraj}
-let palCat=0;
-function buildPalette(){const cats=[['Fontanna',KITS[kit].pieces],['Inżynieria',ENG],['Światła',LIGHTS]];if(palCat>=cats.length)palCat=0;
+let palCat=0;const NOZZ=['nozzle','swing','foam','bell','tulip','fan','crown','laminar','mist','grate','geyser','dolphin','frog'];
+function buildPalette(){const cats=[['Fontanna',KITS[kit].pieces],['Dysze',NOZZ],['Inżynieria',ENG],['Światła',LIGHTS]];if(palCat>=cats.length)palCat=0;
   $('palTabs').innerHTML=cats.map((c,i)=>`<button role="tab" type="button" data-cat="${i}" aria-selected="${i===palCat}">${c[0]}</button>`).join('');
   const pal=$('pal');pal.innerHTML='';ICQ.length=0;
   for(const t of cats[palCat][1]){const d=T[t],btn=document.createElement('button');btn.type='button';btn.title=d.name+', '+d.mat;const ic=document.createElement('canvas');ic.width=120;ic.height=120;const c=ic.getContext('2d'),[x0,y0,x1,y1]=d.box,s=Math.min(104/(x1-x0),104/(y1-y0),3);
