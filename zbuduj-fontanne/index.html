@@ -699,7 +699,7 @@ const MATS={
      S(i,245-d*.85,240-d,232-d*1.2,0,0,0,0,f[i]*.8-ring*.6)}}},
  bronze:{bump:1.8,spec:.3,shin:14,gen(N,S){const p=fbmTile(N,4,5,91),g=fbmTile(N,40,3,93),q=fbmTile(N,12,3,97);
    for(let i=0;i<N*N;i++){const vg=sst(.58,.76,p[i])*.38,dk=sst(.48,.3,p[i])*.4,gg=(g[i]-.5)*40,st=sst(.62,.78,q[i])*.25;
-     S(i,178+gg,186+gg,176+gg,vg>dk?85:30,vg>dk?150:38,vg>dk?125:30,Math.max(vg,dk,st),g[i]*.5+p[i]*.4)}}},
+     S(i,150+gg,160+gg,150+gg,vg>dk?85:30,vg>dk?150:38,vg>dk?125:30,Math.max(vg,dk,st),g[i]*.5+p[i]*.4)}}},
  brass:{bump:.5,spec:.9,shin:45,gen(N,S){const s=fbmTile(N,2,4,101,1,64),b=fbmTile(N,4,4,103),g=fbmTile(N,64,2,107);
    for(let i=0;i<N*N;i++){const st=(s[i]-.5)*55+(g[i]-.5)*20,tn=sst(.58,.8,b[i])*.45;S(i,238+st,238+st,236+st,105,72,30,tn,s[i]*.5+g[i]*.2)}}},
  copper:{bump:.6,spec:.8,shin:40,gen(N,S){const s=fbmTile(N,2,4,111,1,64),b=fbmTile(N,4,4,113),v=fbmTile(N,8,3,117);
@@ -720,23 +720,41 @@ function matTile(k){if(MT[k])return MT[k];const N=512,M=MATS[k],mi=new ImageData
 function boxBlur(a,w,h,r){const t=new Float32Array(a.length),k=1/(2*r+1);
   for(let y=0;y<h;y++){const o=y*w;let s=0;for(let x=-r;x<=r;x++)s+=a[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){t[o+x]=s*k;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
   for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){a[y*w+x]=s*k;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}return a}
-function relief(x,w,h,tl,ox,oy,M){const im=x.getImageData(0,0,w,h),D=im.data,n=w*h,A=new Float32Array(n),L=new Float32Array(n),H=new Float32Array(n),N=tl.N,TH=tl.h;
-  for(let i=0;i<n;i++){const a=D[i*4+3]/255;A[i]=a;L[i]=a*(D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11)/255}
-  boxBlur(A,w,h,3);boxBlur(A,w,h,3);boxBlur(L,w,h,1);
-  for(let y=0;y<h;y++){const ty=((y+oy)%N)*N;for(let X=0;X<w;X++){const i=y*w+X;H[i]=Math.sqrt(A[i])*4.5+L[i]*.9+TH[ty+(X+ox)%N]*M.bump}}
+// weathering per material: streak colour+strength, moss, edge wear, metal env reflection
+const WX={marble:{len:.35,sc:[105,108,106],sa:.16,moss:.12,wear:14,env:0},trav:{len:.7,sc:[105,88,62],sa:.32,moss:.4,wear:18,env:0},stone:{len:.7,sc:[80,72,60],sa:.3,moss:.38,wear:16,env:0},
+ granite:{sc:[70,70,70],sa:.2,moss:.15,wear:10,env:.08},wood:{sc:[55,38,22],sa:.3,moss:.18,wear:10,env:0},bronze:{len:.9,sc:[70,150,122],sa:.5,moss:0,wear:26,env:.12},
+ brass:{sc:[95,72,30],sa:.25,moss:0,wear:30,env:.35},copper:{len:.9,sc:[80,165,135],sa:.42,moss:0,wear:28,env:.3},steel:{len:1,sc:[140,64,24],sa:.38,moss:0,wear:22,env:.3},
+ iron:{len:1,sc:[120,54,24],sa:.38,moss:0,wear:24,env:.15},galv:{sc:[200,200,195],sa:.18,moss:0,wear:12,env:.25},rubber:{sc:[0,0,0],sa:0,moss:0,wear:0,env:.05},organic:{sc:[0,0,0],sa:0,moss:0,wear:0,env:0}};
+function n1d(n,cell,seed){let s=seed*9973+7;const R=()=>(s=(s*16807)%2147483647)/2147483647,k=Math.ceil(n/cell)+2,g=Array.from({length:k},R),o=new Float32Array(n);
+  for(let x=0;x<n;x++){const f=x/cell,i=f|0,t=f-i,u=t*t*(3-2*t);o[x]=g[i]+(g[i+1]-g[i])*u}return o}
+function relief(x,w,h,tl,ox,oy,M,k,S,seed){const im=x.getImageData(0,0,w,h),D=im.data,n=w*h,N=tl.N,TH=tl.h,Q=WX[k]||WX.organic,sc=S/2;
+  const A=new Float32Array(n),L=new Float32Array(n);for(let i=0;i<n;i++){const a=D[i*4+3]/255;A[i]=a;L[i]=a*(D[i*4]*.3+D[i*4+1]*.59+D[i*4+2]*.11)/255}
+  const a1=boxBlur(boxBlur(A.slice(),w,h,Math.round(2*sc)),w,h,Math.round(2*sc)),a2=boxBlur(boxBlur(A.slice(),w,h,Math.round(6*sc)),w,h,Math.round(6*sc)),a3=boxBlur(boxBlur(A.slice(),w,h,Math.round(14*sc)),w,h,Math.round(14*sc));
+  boxBlur(L,w,h,1);const H=new Float32Array(n);
+  for(let y=0;y<h;y++){const ty=((y+oy)%N)*N;for(let X=0;X<w;X++){const i=y*w+X;H[i]=(Math.sqrt(a1[i])*1.6+Math.sqrt(a2[i])*2.2+Math.sqrt(a3[i])*2.4+L[i]*.9)*1.15+TH[ty+(X+ox)%N]*M.bump/sc}}
+  const Hc=boxBlur(boxBlur(H.slice(),w,h,Math.round(5*sc)),w,h,Math.round(5*sc));
+  // streaks (water / patina / rust runs) and moss, computed per column
+  const st=new Float32Array(n),ms=new Float32Array(n),c1=n1d(w,3*sc,seed),c2=n1d(w,11*sc,seed+5),c3=n1d(w,7*sc,seed+9);
+  for(let X=0;X<w;X++){const start=sst(.7,.92,c2[X])*sst(.35,.75,c1[X])*(.55+.45*c3[X]),dec=1-(.012+.025*(1-c3[X]))/(sc*(Q.len||.7));let cur=0,bot=-1;
+    for(let y=0;y<h;y++){const i=y*w+X;if(A[i]<.5){cur=0;continue}if(y===0||A[i-w]<.5)cur=start;else cur*=dec;st[i]=cur}
+    if(Q.moss){let done=false;for(let y=h-1;y>=0;y--){const i=y*w+X;if(A[i]<.5){bot=-1;done=false;continue}if(done)continue;if(bot<0)bot=y;const d=(bot-y)/((8+14*c2[X])*sc);if(d>1){done=true;continue}ms[i]=(1-d)*(.4+.6*sst(.3,.7,c1[X]))}}}
   let lx=-.45,ly=-.7,lz=.55;const ln=Math.hypot(lx,ly,lz);lx/=ln;ly/=ln;lz/=ln;let hx=lx,hy=ly,hz=lz+1;const hn=Math.hypot(hx,hy,hz);hx/=hn;hy/=hn;hz/=hn;const sp0=Math.pow(hz,M.shin);
+  const SUN=[1,.96,.88],SKY=[.78,.86,1],GND=[.62,.55,.47],amb=(ny,c)=>{const t=.5-.5*ny;return GND[c]+(SKY[c]-GND[c])*t},flat=[0,1,2].map(c=>amb(0,c)*.5+SUN[c]*lz*.62);
   for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=y*w+X,o=i*4,a=D[o+3];if(a<8)continue;
-    const gx=(H[i+1]-H[i-1])*.5,gy=(H[i+w]-H[i-w])*.5,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl,df=nx*lx+ny*ly+nz*lz,
-      wg=sst(.45,.85,a/255),f=1+(df-lz)*1.3*wg,sp=Math.max(0,Math.pow(Math.max(0,nx*hx+ny*hy+nz*hz),M.shin)-sp0)*M.spec*255*wg,ao=1-(1-sst(.15,.7,A[i]))*.18*wg;
-    D[o]=clp(D[o]*f*ao+sp);D[o+1]=clp(D[o+1]*f*ao+sp);D[o+2]=clp(D[o+2]*f*ao+sp)}
+    const gx=(H[i+1]-H[i-1])*.5*sc,gy=(H[i+w]-H[i-w])*.5*sc,nl=Math.hypot(gx,gy,1),nx=-gx/nl,ny=-gy/nl,nz=1/nl,df=Math.max(0,nx*lx+ny*ly+nz*lz),
+      wg=sst(.45,.85,a/255),cav=Math.max(0,Math.min(1,(Hc[i]-H[i])*1.4)),cvx=Math.max(0,Math.min(1,(H[i]-Hc[i])*1.6)),ao=1-cav*.45*wg-(1-sst(.1,.6,a3[i]))*.12*wg,
+      sp=Math.max(0,Math.pow(Math.max(0,nx*hx+ny*hy+nz*hz),M.shin)-sp0)*M.spec*255*wg,ev=Q.env*Math.max(0,(.5-.5*ny)-.5)*255*wg*(1+cvx),
+      sa=st[i]*Q.sa*wg*(.6+.4*cav+.4),ma=ms[i]*Q.moss*wg;
+    for(let c=0;c<3;c++){let v=D[o+c];v=v+(Q.sc[c]-v)*Math.min(.9,sa);v=v+([70,98,48][c]-v)*Math.min(.85,ma);v+=cvx*Q.wear*wg;
+      const lit=(amb(ny,c)*.5+SUN[c]*df*.62)/flat[c];D[o+c]=clp(v*(1+(lit-1)*wg)*ao+sp+ev*(c===2?1.05:.95))}}
   x.putImageData(im,0,0)}
-const SPR={};
-function sprite(t){if(SPR[t])return SPR[t];const d=T[t],[x0,y0,x1,y1]=d.box,P=46,S=2,w=x1-x0+2*P,h=y1-y0+2*P,c=mkC(w*S|0,h*S|0),x=c.getContext('2d',{willReadFrequently:true});
+const SPR={},SPS=(()=>{try{return matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)<700?2:3}catch(_){return 2}})();
+function sprite(t){if(SPR[t])return SPR[t];const d=T[t],[x0,y0,x1,y1]=d.box,P=46,S=SPS,w=x1-x0+2*P,h=y1-y0+2*P,c=mkC(w*S|0,h*S|0),x=c.getContext('2d',{willReadFrequently:true});
   x.scale(S,S);x.translate(P-x0,P-y0);d.draw(x);x.setTransform(1,0,0,1,0,0);
   const k=matOf(d.mat),M=MATS[k],tl=matTile(k),W2=c.width,H2=c.height;let hs=7;for(const ch of t)hs=(hs*31+ch.charCodeAt(0))>>>0;const ox=hs%tl.N,oy=(hs>>>9)%tl.N;
   const lay=(src,op)=>{const m=mkC(W2,H2),mx=m.getContext('2d');mx.translate(-ox,-oy);mx.fillStyle=mx.createPattern(src,'repeat');mx.fillRect(ox,oy,W2,H2);mx.setTransform(1,0,0,1,0,0);mx.globalCompositeOperation='destination-in';mx.drawImage(c,0,0);x.globalCompositeOperation=op;x.drawImage(m,0,0)};
   lay(tl.mul,'multiply');if(tl.st)lay(tl.st,'source-atop');x.globalCompositeOperation='source-over';
-  relief(x,W2,H2,tl,ox,oy,M);
+  relief(x,W2,H2,tl,ox,oy,M,k,S,hs%997);
   return SPR[t]={c,x:x0-P,y:y0-P,w,h}}
 const ICQ=[];function icPump(){const f=ICQ.shift();if(f){f();setTimeout(icPump,0)}}
 function grainBg(k){const top=k==='trevi'?60:k==='plac'?370:346;bx.save();bx.beginPath();bx.rect(0,top,W,H-top);bx.clip();bx.globalCompositeOperation='multiply';bx.globalAlpha=.45;bx.fillStyle=bx.createPattern(k==='trevi'?TEX.trav:TEX.stone,'repeat');bx.fillRect(0,top,W,H-top);bx.restore()}
